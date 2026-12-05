@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { projects, ProjectCategory } from "@/lib/data";
+import ProjectLogo3D from "./ProjectLogo3D";
 import {
   IconGitHub,
   IconExternal,
@@ -108,12 +108,7 @@ export default function Projects() {
                 {/* Centered project mark or monogram */}
                 <div className="thumb-center-insignia">
                   {p.logo ? (
-                    <Image
-                      src={p.logo}
-                      alt={p.logoAlt ?? ""}
-                      className={`project-brand-logo${p.logo.width === p.logo.height ? " project-brand-logo--square" : p.logo.width / p.logo.height < 2 ? " project-brand-logo--crop-padding" : ""}`}
-                      sizes="(max-width: 600px) 90vw, 440px"
-                    />
+                    <ProjectLogo3D kind={p.logo} />
                   ) : (
                     <div
                       className="insignia-pill"

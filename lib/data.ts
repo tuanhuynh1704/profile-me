@@ -1,7 +1,4 @@
-import type { StaticImageData } from "next/image";
-import eaAgriLogo from "@/assets/project_logo/logo_eaagri.png";
-import innTechLogo from "@/assets/project_logo/logo_inntech_transparent.png";
-import internalToolLogo from "@/assets/logo/logo_api_internal_tool.png";
+import type { ProjectLogoKind } from "./projectLogoTypes";
 
 // Dữ liệu thật, lấy trực tiếp từ GitHub cá nhân @tuanhuynh1704 (46 repos public & private)
 // Cập nhật: 2026-11-16
@@ -39,8 +36,7 @@ export type Project = {
   tech: string[];
   github?: string;
   live?: string;
-  logo?: StaticImageData;
-  logoAlt?: string;
+  logo?: ProjectLogoKind;
   badge?: string;
   isPrivate?: boolean;
   theme: ProjectTheme;
@@ -142,8 +138,7 @@ export const projects: Project[] = [
     tech: ["React 19", "TypeScript", "Vite", "Supabase", "Three.js", "YOLOv9", "Gemini", "Flutter"],
     github: "https://github.com/tuanhuynh1704/EaAgri",
     live: "https://www.eaagri.id.vn/",
-    logo: eaAgriLogo,
-    logoAlt: "Logo EaAgri",
+    logo: "eaagri",
     badge: "Quán quân NTTU 2026",
     isPrivate: false,
     theme: {
@@ -213,8 +208,7 @@ export const projects: Project[] = [
       "Ứng dụng Desktop IDE toàn diện kiểm thử, đo tải Goroutine stress testing và mock server chuẩn Postman. Xây dựng bằng Go + Wails v2 + React 18, HTTP engine thuần Go bóc tách pha mạng (DNS/TLS/TTFB), SQLite nhúng.",
     tech: ["Go 1.25", "Wails v2", "React 18", "TypeScript", "SQLite", "Monaco Editor"],
     github: "https://github.com/tuanhuynh1704/internal-tool-api",
-    logo: internalToolLogo,
-    logoAlt: "Logo Internal Tool API",
+    logo: "internal-tool-api",
     badge: "Wails Desktop",
     isPrivate: false,
     theme: {
@@ -262,8 +256,7 @@ export const projects: Project[] = [
     tech: ["Next.js 16", "React 19", "TypeScript", "CSS Modules"],
     github: "https://github.com/tuanhuynh1704/inntech-club",
     live: "https://inntech-club.vercel.app",
-    logo: innTechLogo,
-    logoAlt: "Logo INNTECH CLUB",
+    logo: "inntech-club",
     badge: "NTTU Official",
     isPrivate: false,
     theme: {
