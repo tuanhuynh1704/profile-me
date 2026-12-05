@@ -20,28 +20,28 @@ export interface SeasonDetails {
 export const SEASONS_DATA: Record<BaseSeason, SeasonDetails> = {
   spring: {
     id: "spring",
-    name: "Mùa Xuân & Tết",
+    name: "Mùa Xuân & Tết (1/1 - 31/3)",
     icon: "🌸",
     dateRange: "11/02 – 28/04",
     description: "Xuân Tự Nhiên (ngoài Tết: Nắng ấm & Hoa bay), Tết Dương Lịch & Tết Âm Lịch",
   },
   summer: {
     id: "summer",
-    name: "Mùa Hạ (Bãi Biển)",
+    name: "Mùa Hạ (Bãi Biển) (1/4 - 30/6)",
     icon: "🏖️",
     dateRange: "11/05 – 31/07",
     description: "Phong cách bãi biển nhiệt đới, sóng vỗ chill, rặng dừa & sao biển",
   },
   autumn: {
     id: "autumn",
-    name: "Mùa Thu (Lá Phong)",
+    name: "Mùa Thu (Lá Phong) (1/7 - 30/9)",
     icon: "🍁",
     dateRange: "15/08 – 07/11",
     description: "Phong cách thu lá phong đỏ rực chao liệng xoay 3D & nắng hổ phách",
   },
   winter: {
     id: "winter",
-    name: "Mùa Đông (Tuyết & Noel)",
+    name: "Mùa Đông (Tuyết & Noel) (1/10 - 31-12)",
     icon: "❄️",
     dateRange: "21/11 – 27/01",
     description: "Phong cách tuyết lạnh băng giá, Giáng Sinh Noel & mũ Noel",
