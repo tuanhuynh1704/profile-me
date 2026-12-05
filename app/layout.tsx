@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Atmosphere from "@/components/Atmosphere";
 import FloatingHUD from "@/components/FloatingHUD";
+import { site } from "@/lib/data";
 
 const sans = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
@@ -14,11 +15,18 @@ const sans = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "Huỳnh Anh Tuấn — Full-stack Developer",
+  title: {
+    default: site.brandName,
+    template: `%s | ${site.brandName}`,
+  },
   description:
     "Portfolio của Huỳnh Anh Tuấn (GitHub @tuanhuynh1704), Full-stack Developer — React/TypeScript frontend, Java/Go backend. Các dự án: EaAgri, INNTECH CLUB.",
+  icons: {
+    icon: [{ url: "/favicon.webp", type: "image/webp", sizes: "256x256" }],
+  },
   openGraph: {
-    title: "Huỳnh Anh Tuấn — Full-stack Developer",
+    title: site.brandName,
+    siteName: site.brandName,
     description:
       "Portfolio của Huỳnh Anh Tuấn (GitHub @tuanhuynh1704), Full-stack Developer — React/TypeScript frontend, Java/Go backend. Các dự án: EaAgri, INNTECH CLUB.",
     type: "website",
