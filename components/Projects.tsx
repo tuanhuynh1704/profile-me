@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { projects, ProjectCategory } from "@/lib/data";
 import {
   IconGitHub,
@@ -67,7 +68,7 @@ export default function Projects() {
           {filteredProjects.map((p, index) => (
             <article
               key={p.title}
-              className="project-card spotlight"
+              className={`project-card spotlight${p.logo ? " project-card--brand" : ""}`}
               onMouseMove={handleMouseMove}
               data-reveal
               style={{
@@ -81,8 +82,8 @@ export default function Projects() {
               <span className="corner-bracket corner-tl" aria-hidden="true" />
               <span className="corner-bracket corner-br" aria-hidden="true" />
               <div
-                className="project-thumb"
-                style={{ background: p.theme.surface }}
+                className={`project-thumb${p.logo ? " project-thumb--brand" : ""}`}
+                style={p.logo ? undefined : { background: p.theme.surface }}
                 aria-hidden="true"
               >
                 {/* Tech grid mesh overlay */}
@@ -104,25 +105,34 @@ export default function Projects() {
                   </span>
                 </div>
 
-                {/* Center Glass Monogram Insignia */}
+                {/* Centered project mark or monogram */}
                 <div className="thumb-center-insignia">
-                  <div
-                    className="insignia-pill"
-                    style={{
-                      borderColor: p.theme.border,
-                      boxShadow: `0 8px 30px ${p.theme.glow}`,
-                    }}
-                  >
-                    <span
-                      className="insignia-monogram"
+                  {p.logo ? (
+                    <Image
+                      src={p.logo}
+                      alt={p.logoAlt ?? ""}
+                      className={`project-brand-logo${p.logo.width === p.logo.height ? " project-brand-logo--square" : p.logo.width / p.logo.height < 2 ? " project-brand-logo--crop-padding" : ""}`}
+                      sizes="(max-width: 600px) 90vw, 440px"
+                    />
+                  ) : (
+                    <div
+                      className="insignia-pill"
                       style={{
-                        ["--mono-primary" as string]: p.theme.primary,
+                        borderColor: p.theme.border,
+                        boxShadow: `0 8px 30px ${p.theme.glow}`,
                       }}
                     >
-                      {p.monogram}
-                    </span>
-                    <span className="insignia-sub">{p.categoryLabel}</span>
-                  </div>
+                      <span
+                        className="insignia-monogram"
+                        style={{
+                          ["--mono-primary" as string]: p.theme.primary,
+                        }}
+                      >
+                        {p.monogram}
+                      </span>
+                      <span className="insignia-sub">{p.categoryLabel}</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Bottom Badge */}

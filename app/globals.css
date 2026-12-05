@@ -880,7 +880,7 @@ html[data-theme="light"] .project-card:hover {
   box-shadow: 0 12px 34px var(--theme-accent-bg);
 }
 
-html[data-theme="light"] .project-thumb {
+html[data-theme="light"] .project-thumb:not(.project-thumb--brand) {
   background: #f8fafc !important;
   border-bottom: 1px solid #e2e8f0;
 }
@@ -3539,6 +3539,63 @@ html:not([data-theme="light"]) .agent-flow-card {
   border-bottom: 1px solid var(--line);
 }
 
+.project-thumb--brand {
+  height: 216px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--theme-primary) 20%, #fff) 0%,
+    #f8fafc 78%
+  );
+}
+
+html:not([data-theme="light"]) .project-thumb--brand {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--theme-primary) 26%, #192536) 0%,
+    #111827 78%
+  );
+}
+
+.project-card--brand {
+  border-radius: 26px;
+}
+
+.project-card--brand .project-body {
+  padding: 24px;
+}
+
+.project-card--brand .project-body h3 {
+  font-size: 24px;
+}
+
+.project-thumb--brand .thumb-center-insignia {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.project-brand-logo {
+  display: block;
+  width: min(84%, 440px);
+  height: 132px;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.24));
+}
+
+.project-brand-logo--crop-padding {
+  object-fit: cover;
+}
+
+.project-brand-logo--square {
+  width: 132px;
+  height: 132px;
+}
+
+.project-card--brand .project-link-btn {
+  min-height: 42px;
+}
+
 /* Circuit / Grid mesh pattern */
 .project-grid-mesh {
   position: absolute;
@@ -4058,6 +4115,20 @@ html.js [data-reveal].is-visible {
   .project-thumb {
     height: 180px;
     padding: 14px 16px;
+  }
+
+  .project-thumb--brand {
+    height: 180px;
+  }
+
+  .project-brand-logo {
+    width: 90%;
+    height: 94px;
+  }
+
+  .project-brand-logo--square {
+    width: 92px;
+    height: 92px;
   }
 
   .insignia-monogram {
