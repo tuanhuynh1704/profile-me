@@ -11,7 +11,7 @@ import {
 import { projectDetailsMap } from "@/lib/projectDetails";
 
 export const metadata: Metadata = {
-  title: "EaAgri — Hệ Sinh Thái Nông Nghiệp Thông Minh | Huỳnh Anh Tuấn",
+  title: "EaAgri — Hệ Sinh Thái Nông Nghiệp Thông Minh",
   description:
     "Chi tiết dự án EaAgri: Hệ sinh thái Nông nghiệp Thông minh Hybrid cho sầu riêng Việt Nam ứng dụng AI Dual-Brain (YOLOv9 + Gemini) và IoT 3 lớp. Quán quân NTTU Innovation Startup 2026.",
 };

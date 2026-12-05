@@ -46,6 +46,7 @@ export type SkillGroup = {
 };
 
 export const site = {
+  brandName: "Tunas - Dev Free",
   name: "Huỳnh Anh Tuấn",
   monogram: "HAT",
   role: "Full-stack & AI Systems Developer",

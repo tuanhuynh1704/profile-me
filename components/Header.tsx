@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { site } from "@/lib/data";
 import MobileNav from "./MobileNav";
 import SiteNav from "./SiteNav";
@@ -26,9 +27,17 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <a href="#top" className="logo" aria-label="Trang chủ">
-          <span className="monogram">{site.monogram}</span>
-          <span className="logo-name">{site.name}</span>
+        <a href="#top" className="logo" aria-label={`${site.brandName} - Trang chủ`}>
+          <Image
+            src="/logo.webp"
+            alt=""
+            width={38}
+            height={38}
+            className="monogram"
+            loading="eager"
+            unoptimized
+          />
+          <span className="logo-name">{site.brandName}</span>
         </a>
         <SiteNav />
         <ThemeToggle />

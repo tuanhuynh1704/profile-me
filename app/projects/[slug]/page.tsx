@@ -23,10 +23,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = projectDetailsMap[slug];
-  if (!project) return { title: "Dự án không tìm thấy | Huỳnh Anh Tuấn" };
+  if (!project) return { title: "Dự án không tìm thấy" };
 
   return {
-    title: `${project.title} | Huỳnh Anh Tuấn`,
+    title: project.title,
     description: project.overview,
   };
 }
