@@ -1,0 +1,221 @@
+.frame {
+  position: absolute;
+  /* Map the SVG's inner rim (16, 16, 328, 460) onto the portrait. */
+  inset: -3.47826087% -4.87804878%;
+  pointer-events: none;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.spring-natural { --ornament-shadow: #4e2d3d; }
+.tet { --ornament-shadow: #53121d; }
+.newyear { --ornament-shadow: #152736; }
+.summer { --ornament-shadow: #254e51; }
+.autumn { --ornament-shadow: #542d25; }
+.winter { --ornament-shadow: #203b49; }
+
+.branch,
+.starCluster {
+  filter: drop-shadow(0 1px .5px color-mix(in srgb, var(--ornament-shadow) 35%, transparent));
+}
+
+.butterfly {
+  filter: drop-shadow(0 4px 3px color-mix(in srgb, var(--ornament-shadow) 35%, transparent));
+}
+
+.lantern {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: lanternSway 7s ease-in-out infinite;
+}
+
+.sparkle { animation: glint 5s ease-in-out infinite; }
+
+.palm {
+  transform-box: fill-box;
+  transform-origin: 10% 80%;
+  animation: palmBreeze 9s ease-in-out infinite alternate;
+}
+
+.tide { animation: tideDrift 8s ease-in-out infinite alternate; }
+
+.portrait:global(.portrait-container) {
+  --portrait-role: #f0c0c8;
+  --portrait-motto: #a3d9c1;
+  --portrait-panel: linear-gradient(125deg, rgb(28 32 36 / 96%), rgb(11 17 21 / 94%));
+  isolation: isolate;
+  animation-fill-mode: backwards;
+  border-radius: 27px;
+  box-shadow: 10px 20px 0 -7px rgb(13 17 24 / 12%), 0 28px 60px -12px rgb(0 0 0 / 40%);
+}
+
+.portrait :global(.avatar-seasonal-frame-wrapper) {
+  inset: 0;
+}
+
+.portrait :global(.portrait-glow-aura) {
+  inset: -9%;
+  opacity: .2;
+  animation: none;
+}
+
+.portrait :global(.portrait-gradient-border),
+.portrait :global(.hud-corner) {
+  display: none;
+}
+
+.portrait :global(.portrait-frame) {
+  border: 1px solid rgb(255 236 195 / 35%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%);
+}
+
+.portrait :global(.portrait-top-hud) {
+  top: 20px;
+  left: 18px;
+  right: 28px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.portrait :global(.status-live-pill),
+.portrait :global(.award-mini-pill) {
+  max-width: 100%;
+}
+
+.portrait :global(.portrait-bottom-info) {
+  left: 12px;
+  right: 12px;
+  bottom: 20px;
+  flex-wrap: wrap;
+  gap: 10px 6px;
+  padding: 12px;
+  border-color: rgb(235 209 159 / 30%);
+  border-radius: 13px;
+  background: var(--portrait-panel);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%), 0 6px 18px rgb(0 0 0 / 30%);
+}
+
+.portrait :global(.info-identity),
+.portrait :global(.info-motto) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.portrait :global(.info-name) { font-size: 14px; }
+
+.portrait :global(.info-role) {
+  font-size: 10px;
+  color: var(--portrait-role);
+}
+
+.portrait :global(.info-motto) {
+  color: #bac3cd;
+  font-size: 10px;
+}
+
+.portrait :global(.info-motto strong) {
+  color: var(--portrait-motto);
+  font-size: 10.5px;
+}
+
+.portrait :global(.award-mini-pill) { color: var(--portrait-role); }
+
+:global(html[data-festive="tet"]) .portrait {
+  --portrait-role: #f5d28c;
+  --portrait-motto: #f5d28c;
+  --portrait-panel: linear-gradient(125deg, rgb(51 23 28 / 96%), rgb(21 14 19 / 96%));
+}
+
+:global(html[data-festive="newyear"]) .portrait {
+  --portrait-role: #f5d28c;
+  --portrait-motto: #b3dce7;
+}
+
+:global(html[data-base-season="summer"]) .portrait {
+  --portrait-role: #b1e4dc;
+  --portrait-motto: #efdbaf;
+  --portrait-panel: linear-gradient(125deg, rgb(17 42 47 / 97%), rgb(11 25 34 / 96%));
+}
+
+:global(html[data-base-season="autumn"]) .portrait {
+  --portrait-role: #efc38f;
+  --portrait-motto: #e6b4a3;
+  --portrait-panel: linear-gradient(125deg, rgb(49 30 29 / 97%), rgb(25 19 23 / 96%));
+}
+
+:global(html[data-base-season="winter"]) .portrait {
+  --portrait-role: #c2e7f3;
+  --portrait-motto: #ead3a4;
+  --portrait-panel: linear-gradient(125deg, rgb(21 42 45 / 97%), rgb(14 25 34 / 96%));
+}
+
+@keyframes lanternSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes glint {
+  0%, 100% { opacity: .45; }
+  50% { opacity: 1; }
+}
+
+@keyframes palmBreeze {
+  from { rotate: -1deg; }
+  to { rotate: 2deg; }
+}
+
+@keyframes tideDrift {
+  from { transform: translate(-3px, 1px); }
+  to { transform: translate(3px, -1px); }
+}
+
+@media (max-width: 640px) {
+  .portrait:global(.portrait-container) {
+    max-width: calc(100vw - 64px);
+  }
+
+  :global(html[data-base-season="autumn"]) .portrait {
+    /* Leaves extend beyond the rim; leave room for their soft shadows too. */
+    max-width: min(calc(100vw - 88px), 73vw);
+  }
+}
+
+@media (max-width: 380px) {
+  .portrait :global(.status-live-pill),
+  .portrait :global(.award-mini-pill) {
+    gap: 5px;
+    padding: 4px 8px;
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  .portrait :global(.portrait-bottom-info) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .portrait :global(.info-motto) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lantern,
+  .sparkle,
+  .palm,
+  .tide { animation: none; }
+
+  .portrait:global(.portrait-container):hover,
+  .portrait:global(.portrait-container):hover :global(.avatar-photo) {
+    transform: none;
+  }
+}

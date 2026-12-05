@@ -8,6 +8,7 @@ import {
   IconAward,
 } from "./Icons";
 import { SeasonalAvatarDeco } from "./SeasonalDeco";
+import holidayStyles from "./HolidayPortraitFrame.module.css";
 
 function SocialIcon({ icon }: { icon: string }) {
   if (icon === "github") return <IconGitHub />;
@@ -80,7 +81,7 @@ export default function Hero() {
         </div>
 
         <div className="hero-card">
-          <div className="portrait-container">
+          <div className={`portrait-container ${holidayStyles.portrait}`}>
             {/* Ambient Aura & HUD Corners */}
             <span className="portrait-glow-aura" aria-hidden="true" />
             <span className="portrait-gradient-border" aria-hidden="true" />

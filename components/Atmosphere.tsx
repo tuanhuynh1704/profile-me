@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef, useId, type CSSProperties } from "react";
+import styles from "./SeasonalAtmosphere.module.css";
+import controllerStyles from "./SeasonController.module.css";
+import { IconCheck, IconClose } from "./Icons";
 
 export type BaseSeason = "spring" | "summer" | "autumn" | "winter";
 export type SeasonMode = BaseSeason | "transition";
@@ -75,8 +78,8 @@ export function isTetAmLich(date: Date = new Date()): boolean {
     2030: [123, 211], // 23/01 - 11/02
   };
 
-  const range = tetRanges[y] || [207, 226];
-  return val >= range[0] && val <= range[1];
+  const range = tetRanges[y];
+  return !!range && val >= range[0] && val <= range[1];
 }
 
 export function isNoelSeason(date: Date = new Date()): boolean {
@@ -181,7 +184,7 @@ export function calculateDateSeason(date: Date = new Date()): {
   }
 
   const isMid = (m === 12 && d >= 15) || (m === 1 && d <= 15);
-  return { activeMode: "winter", baseSeason: "winter", festive: "noel", isMidWinter: isMid };
+  return { activeMode: "winter", baseSeason: "winter", festive: "none", isMidWinter: isMid };
 }
 
 export default function Atmosphere() {
@@ -190,21 +193,114 @@ export default function Atmosphere() {
   const [manualSeason, setManualSeason] = useState<BaseSeason>("winter");
   const [springSubMode, setSpringSubMode] = useState<SpringSubMode>("natural");
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
-  const [todayStr, setTodayStr] = useState<string>("");
+  const [today, setToday] = useState<Date | null>(null);
+  const controllerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+  const todayStr = today ? `${today.getDate()}/${today.getMonth() + 1}` : "";
 
   useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("portfolio-season") || "null");
+      if (saved && typeof saved.auto === "boolean" &&
+        ["spring", "summer", "autumn", "winter"].includes(saved.season) &&
+        ["natural", "tet-am", "tet-duong"].includes(saved.spring)) {
+        setIsAuto(saved.auto);
+        setManualSeason(saved.season);
+        setSpringSubMode(saved.spring);
+      }
+    } catch {
+      // A blocked or invalid preference must not stop the seasonal controls.
+    }
     setMounted(true);
-    const today = new Date();
-    setTodayStr(`${today.getDate()}/${today.getMonth() + 1}`);
+  }, []);
 
+  useEffect(() => {
+    if (!mounted) return;
+    try {
+      localStorage.setItem("portfolio-season", JSON.stringify({ auto: isAuto, season: manualSeason, spring: springSubMode }));
+    } catch {
+      // Keep the selected mode usable when browser storage is unavailable.
+    }
+  }, [mounted, isAuto, manualSeason, springSubMode]);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const refreshDate = () => {
+      const now = new Date();
+      setToday(now);
+      clearTimeout(timer);
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timer = setTimeout(refreshDate, midnight.getTime() - now.getTime() + 1000);
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") refreshDate();
+    };
+    refreshDate();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("focus", refreshDate);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("focus", refreshDate);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const selected = menuRef.current?.querySelector<HTMLButtonElement>('[data-spring-option][aria-pressed="true"], .season-auto-btn[aria-pressed="true"]')
+      || menuRef.current?.querySelector<HTMLButtonElement>('.season-option-btn[aria-pressed="true"]')
+      || menuRef.current?.querySelector<HTMLButtonElement>(".season-option-btn");
+    selected?.focus({ preventScroll: true });
+    selected?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [menuOpen, manualSeason, isAuto]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onOutside = (event: Event) => {
+      if (event.target instanceof Node && !controllerRef.current?.contains(event.target)) setMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+        toggleRef.current?.focus({ preventScroll: true });
+        return;
+      }
+      if (!menuRef.current?.contains(document.activeElement) || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+      const buttons = Array.from(menuRef.current.querySelectorAll<HTMLButtonElement>("button:not([disabled])"));
+      const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1
+        : (index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+      event.preventDefault();
+      buttons[next]?.focus();
+    };
+    document.addEventListener("pointerdown", onOutside);
+    document.addEventListener("focusin", onOutside);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onOutside);
+      document.removeEventListener("focusin", onOutside);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
     const root = document.documentElement;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let ticking = false;
+    let animationFrame = 0;
     const onPointerMove = (e: PointerEvent) => {
+      if (reduced.matches) return;
       if (!ticking) {
-        requestAnimationFrame(() => {
+        animationFrame = requestAnimationFrame(() => {
+          if (reduced.matches) {
+            ticking = false;
+            return;
+          }
           root.style.setProperty("--mx", `${e.clientX}px`);
           root.style.setProperty("--my", `${e.clientY}px`);
 
@@ -223,17 +319,20 @@ export default function Atmosphere() {
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onPointerMove);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      cancelAnimationFrame(animationFrame);
+    };
   }, []);
 
   // Tính trạng thái mùa hiện hành
   const seasonInfo = useMemo(() => {
-    if (!mounted) {
+    if (!mounted || !today) {
       return {
         activeMode: "winter" as SeasonMode,
         baseSeason: "winter" as BaseSeason,
-        festive: "noel" as const,
-        badgeLabel: "Mùa Đông (Noel & Tuyết)",
+        festive: "none" as const,
+        badgeLabel: "Mùa Đông (Băng & Tuyết)",
         badgeIcon: "❄️",
         isTransition: false,
         isMidWinter: true,
@@ -241,7 +340,7 @@ export default function Atmosphere() {
     }
 
     if (isAuto) {
-      const calc = calculateDateSeason(new Date());
+      const calc = calculateDateSeason(today);
       if (calc.activeMode === "transition") {
         return {
           activeMode: "transition" as SeasonMode,
@@ -307,7 +406,7 @@ export default function Atmosphere() {
         activeMode: calc.baseSeason as SeasonMode,
         baseSeason: calc.baseSeason,
         festive: calc.festive,
-        badgeLabel: data.name,
+        badgeLabel: calc.baseSeason === "winter" ? "Mùa Đông (Băng & Tuyết)" : data.name,
         badgeIcon: data.icon,
         isTransition: false,
         isMidWinter: !!calc.isMidWinter,
@@ -383,7 +482,7 @@ export default function Atmosphere() {
         isMidWinter: true,
       };
     }
-  }, [mounted, isAuto, manualSeason, springSubMode]);
+  }, [mounted, today, isAuto, manualSeason, springSubMode]);
 
   // Đồng bộ data-season, data-base-season, data-festive lên <html>
   useEffect(() => {
@@ -396,478 +495,343 @@ export default function Atmosphere() {
 
   const handleSelect = (choice: BaseSeason | "auto") => {
     if (choice === "auto") {
+      setToday(new Date());
       setIsAuto(true);
     } else {
       setIsAuto(false);
       setManualSeason(choice);
     }
-    setMenuOpen(false);
+    setMenuOpen(choice === "spring");
+    if (choice !== "spring") toggleRef.current?.focus({ preventScroll: true });
   };
+
+  const handleSpringSelect = (choice: SpringSubMode) => {
+    setSpringSubMode(choice);
+    setMenuOpen(false);
+    toggleRef.current?.focus({ preventScroll: true });
+  };
+
+  const sceneSeason = seasonInfo.activeMode === "transition"
+    ? seasonInfo.baseSeason
+    : seasonInfo.activeMode;
+  const hasSpringAtmosphere = sceneSeason === "spring";
 
   return (
     <>
       {/* Nền sống động 4 mùa và các dịp lễ hội thiên nhiên */}
       <div
-        className="atmosphere"
+        className={`atmosphere ${styles.seasonal}`}
         data-season-mode={seasonInfo.activeMode}
         data-base-season={seasonInfo.baseSeason}
         data-festive-mode={seasonInfo.festive}
         aria-hidden="true"
       >
         {/* Nền đơn sắc có chiều sâu và gradient theo mùa */}
-        <div className="monochrome-base" />
+        <div className={styles.base} />
 
         {/* ========================================================
             1. MÙA XUÂN — 3 giai đoạn riêng biệt
            ======================================================== */}
-        {(seasonInfo.activeMode === "spring" ||
-          (seasonInfo.isTransition && seasonInfo.baseSeason === "spring")) && (
-          <div className={`effect-layer spring-layer spring-festive-${seasonInfo.festive}`}>
+        {hasSpringAtmosphere && (
+          <div className={styles.scene}>
+            <div className={styles.ambient}>
+              {Array.from({ length: 7 }).map((_, i) => (
+                <span
+                  key={`bokeh-${i}`}
+                  className={styles.bokeh}
+                  style={{
+                    left: `${(i * 31 + 3) % 96}%`,
+                    top: `${(i * 23 + 9) % 88}%`,
+                    width: `${32 + (i % 4) * 34}px`,
+                    animationDelay: `${i * -3.7}s`,
+                  }}
+                />
+              ))}
+            </div>
 
-            {/* ─── 1A. XUÂN TỰ NHIÊN: Nắng ấm + Bướm + Hoa anh đào nhẹ nhàng ─── */}
-            {(seasonInfo.festive === "spring-natural" || seasonInfo.festive === "none") && (
+            {seasonInfo.festive === "tet" && (
+              <div className={styles.lanterns}>
+                {["left", "right"].map((side) => (
+                  <div key={side} className={styles.lantern} data-side={side}>
+                    <span className={styles.lanternCord} />
+                    <span className={styles.lanternCrown} />
+                    <span className={styles.lanternBody} />
+                    <span className={styles.lanternFoot} />
+                    <span className={styles.lanternTassel} />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className={styles.falling} key={seasonInfo.festive}>
+              {Array.from({ length: seasonInfo.festive === "newyear" ? 18 : 16 }).map((_, i) => (
+                <span
+                  key={`particle-${i}`}
+                  className={`${styles.particle} ${seasonInfo.festive === "newyear" ? styles.confetti : styles.petal}`}
+                  data-depth={i % 3}
+                  style={{
+                    left: `${(i * 37 + 4) % 98}%`,
+                    "--drift": `${(i % 2 ? 1 : -1) * (28 + (i % 4) * 18)}px`,
+                    "--turn": `${i * 43}deg`,
+                    animationDuration: `${18 + (i % 5) * 3}s`,
+                    animationDelay: `${-i * 2.3}s`,
+                  } as CSSProperties}
+                />
+              ))}
+            </div>
+
+            {seasonInfo.festive !== "newyear" && (
+              <div className={styles.dust}>
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <span
+                    key={`dust-${i}`}
+                    style={{
+                      left: `${(i * 29 + 8) % 96}%`,
+                      top: `${(i * 19 + 16) % 90}%`,
+                      animationDuration: `${14 + (i % 3) * 4}s`,
+                      animationDelay: `${-i * 2.7}s`,
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+
+            {seasonInfo.festive === "newyear" && (
+              <div className={styles.fireworks}>
+                {[0, 1, 2].map((burst) => (
+                  <svg
+                    key={`firework-${burst}`}
+                    className={styles.firework}
+                    viewBox="-125 -125 250 285"
+                    fill="none"
+                    focusable="false"
+                    style={{ "--burst-delay": `${burst * -4.5}s` } as CSSProperties}
+                  >
+                    <path
+                      className={styles.fireworkLaunch}
+                      d="M0 150C12 100-10 46 0 0"
+                      pathLength="100"
+                    />
+                    <g className={styles.fireworkTrails}>
+                      {Array.from({ length: 12 }).map((_, ray) => (
+                        <path
+                          key={ray}
+                          d={ray % 2 ? "M0-10Q5-54-3-88" : "M0-12Q-4-64 2-108"}
+                          transform={`rotate(${ray * 30})`}
+                          pathLength="100"
+                        />
+                      ))}
+                    </g>
+                  </svg>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {!hasSpringAtmosphere && (
+          <div className={`${styles.scene} ${styles.landscape}`} key={sceneSeason}>
+            <div className={styles.ambient} />
+
+            {sceneSeason === "summer" && (
               <>
-                {/* Tia nắng xuân dịu dàng */}
-                <div className="spring-sunbeams">
-                  <span className="sunbeam sunbeam-1" />
-                  <span className="sunbeam sunbeam-2" />
-                  <span className="sunbeam sunbeam-3" />
-                </div>
-                <div className="spring-warm-sunray" />
-
-                {/* Cánh hoa anh đào nhẹ nhàng bay */}
-                <div className="spring-blossoms natural-blossoms">
-                  {Array.from({ length: 18 }).map((_, i) => {
-                    const isFullFlower = i % 4 === 0;
-                    return (
-                      <span
-                        key={`nat-blossom-${i}`}
-                        className="blossom blossom-dao"
-                        style={{
-                          left: `${((i * 17 + 5) % 94) + 2}%`,
-                          animationDuration: `${10 + (i % 5) * 2.5}s`,
-                          animationDelay: `${(i * 0.8) % 8}s`,
-                          transform: `scale(${0.5 + (i % 3) * 0.18})`,
-                        }}
-                      >
-                        {isFullFlower ? (
-                          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                            <circle cx="12" cy="7.5" r="4.2" />
-                            <circle cx="16.5" cy="11" r="4.2" />
-                            <circle cx="14.8" cy="16.5" r="4.2" />
-                            <circle cx="9.2" cy="16.5" r="4.2" />
-                            <circle cx="7.5" cy="11" r="4.2" />
-                            <circle cx="12" cy="12" r="2.5" fill="#be185d" />
-                          </svg>
-                        ) : (
-                          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-                            <path d="M12 2C8 5 4 9 4 14C4 18.5 7.5 22 12 22C16.5 22 20 18.5 20 14C20 9 16 5 12 2Z" />
-                          </svg>
-                        )}
-                      </span>
-                    );
-                  })}
-                </div>
-
-                {/* Bướm xuân bay lượn */}
-                <div className="spring-butterflies">
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <span
-                      key={`butterfly-${i}`}
-                      className={`butterfly butterfly-${(i % 3) + 1}`}
-                      style={{
-                        left: `${(i * 22 + 8) % 90}%`,
-                        top: `${(i * 18 + 12) % 70}%`,
-                        animationDuration: `${12 + (i % 4) * 3}s`,
-                        animationDelay: `${i * 1.5}s`,
-                      }}
+                <div className={styles.coastalSun} />
+                <div className={styles.caustics}>
+                  {[0, 1].map((layer) => (
+                    <svg
+                      key={layer}
+                      className={styles.causticSheet}
+                      viewBox="0 0 800 400"
+                      preserveAspectRatio="none"
+                      fill="none"
+                      focusable="false"
                     >
-                      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                        <path d="M12 12C8 6 2 4 2 8C2 12 8 14 12 12Z" opacity="0.85" />
-                        <path d="M12 12C16 6 22 4 22 8C22 12 16 14 12 12Z" opacity="0.85" />
-                        <path d="M12 12C8 18 4 20 4 16C4 14 8 13 12 12Z" opacity="0.65" />
-                        <path d="M12 12C16 18 20 20 20 16C20 14 16 13 12 12Z" opacity="0.65" />
-                      </svg>
-                    </span>
+                      <path d="M-80 95C25 10 115 175 225 88S410 18 515 98 685 145 880 42M-80 195C40 95 105 285 240 190S440 118 540 195 710 258 880 145M-80 305C35 195 130 405 255 295S440 238 555 300 735 355 880 255" />
+                      <path d="M85-40C-15 70 180 140 82 235S120 345 70 440M285-40C180 75 380 135 280 235S320 345 265 440M490-40C390 80 570 150 480 250S525 365 470 440M700-40C590 65 795 140 690 235S735 350 680 440" />
+                    </svg>
                   ))}
                 </div>
+                <div className={styles.seaGlints}>
+                  {Array.from({ length: 9 }).map((_, i) => (
+                    <span
+                      key={i}
+                      className={styles.seaGlint}
+                      data-bubble={i % 3 === 0 || undefined}
+                      style={{
+                        left: `${(i * 41 + 6) % 97}%`,
+                        top: `${57 + (i * 13) % 38}%`,
+                        "--glint-drift": `${i % 2 ? 18 : -14}px`,
+                        animationDuration: `${14 + (i % 4) * 3}s`,
+                        animationDelay: `${-i * 2.8}s`,
+                      } as CSSProperties}
+                    />
+                  ))}
+                </div>
+                <div className={styles.shoreWaves}>
+                  {[0, 1, 2].map((layer) => (
+                    <svg
+                      key={layer}
+                      className={styles.shoreWave}
+                      viewBox="0 0 1440 180"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <path d="M0 55C180 5 300 95 480 55S760 15 960 62 1260 15 1440 55V180H0Z" />
+                    </svg>
+                  ))}
+                </div>
+              </>
+            )}
 
-                {/* Đốm phấn hoa (pollen) lơ lửng */}
-                <div className="spring-particles">
+            {sceneSeason === "autumn" && (
+              <>
+                <div className={styles.mapleLeaves}>
                   {Array.from({ length: 18 }).map((_, i) => (
                     <span
-                      key={`pollen-${i}`}
-                      className="sun-speck pollen-speck"
+                      key={i}
+                      className={styles.mapleParticle}
+                      data-depth={i % 3}
+                      data-tone={(i + Math.floor(i / 4)) % 3}
                       style={{
-                        left: `${(i * 12 + 3) % 95}%`,
-                        animationDuration: `${8 + (i % 5) * 2}s`,
-                        animationDelay: `${(i * 0.6) % 7}s`,
-                        width: `${2 + (i % 3)}px`,
-                        height: `${2 + (i % 3)}px`,
+                        left: `${(i * 37 + 4) % 98}%`,
+                        "--leaf-drift": `${(i % 2 ? 1 : -1) * (40 + (i % 4) * 24)}px`,
+                        "--leaf-turn": `${i * 41}deg`,
+                        animationDuration: `${(i % 3 === 0 ? 34 : i % 3 === 1 ? 26 : 20) + (i % 4) * 3}s`,
+                        animationDelay: `${-i * 3.7}s`,
+                      } as CSSProperties}
+                    >
+                      <svg viewBox="-2 -2 54 62" fill="none" focusable="false">
+                        <defs>
+                          <linearGradient id={`atmosphere-maple-${i}`} x1="7" y1="3" x2="42" y2="49" gradientUnits="userSpaceOnUse">
+                            <stop stopColor="var(--maple-light)" />
+                            <stop offset="0.46" stopColor="var(--maple-mid)" />
+                            <stop offset="1" stopColor="var(--maple-shade)" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          className={styles.mapleBlade}
+                          d="M24 2L29 14L35 10L34 20L46 16L42 28L49 30L35 39L36 47L27 44L25 56L22 56L23 44L14 47L15 39L1 30L8 28L4 16L16 20L15 10L21 14Z"
+                          fill={`url(#atmosphere-maple-${i})`}
+                        />
+                        <path className={styles.mapleVeins} d="M24 7V43L23 54M24 32L11 23M24 37L7 31M24 32L39 23M24 37L43 31M24 23L19 17M24 23L29 17M24 40L17 43M25 40L32 43" />
+                      </svg>
+                    </span>
+                  ))}
+                </div>
+                <div className={styles.dust}>
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <span
+                      key={i}
+                      style={{
+                        left: `${(i * 29 + 5) % 97}%`,
+                        top: `${(i * 19 + 16) % 90}%`,
+                        animationDuration: `${18 + (i % 3) * 4}s`,
+                        animationDelay: `${-i * 3.1}s`,
                       }}
                     />
                   ))}
                 </div>
+              </>
+            )}
 
-                {/* Lá xanh non bay theo gió nhẹ */}
-                <div className="spring-green-leaves">
-                  {Array.from({ length: 8 }).map((_, i) => (
-                    <span
-                      key={`green-leaf-${i}`}
-                      className="green-leaf"
-                      style={{
-                        left: `${(i * 18 + 10) % 92}%`,
-                        animationDuration: `${12 + (i % 4) * 3}s`,
-                        animationDelay: `${(i * 1.2) % 8}s`,
-                      }}
+            {sceneSeason === "winter" && (
+              <>
+                <div className={styles.frostEdges} />
+                <div className={styles.winterHorizon}>
+                  {["left", "right"].map((side) => (
+                    <svg
+                      key={side}
+                      className={styles.evergreenBank}
+                      data-side={side}
+                      viewBox="0 0 320 220"
+                      fill="none"
+                      focusable="false"
                     >
-                      <svg viewBox="0 0 20 20" width="16" height="16">
-                        <path d="M10 2C6 4 2 10 4 14C6 18 10 16 12 12C14 8 14 4 10 2Z" fill="#4ade80" opacity="0.75" />
-                        <path d="M10 2C10 6 8 10 6 12" stroke="#16a34a" strokeWidth="0.8" fill="none" />
-                      </svg>
+                      {[0, 1, 2, 3].map((tree) => (
+                        <path
+                          key={tree}
+                          data-depth={tree % 2}
+                          d="M0 0L-13 29H-7L-23 53H-13L-33 83H-18L-42 114H-4V132H4V114H42L18 83H33L13 53H23L7 29H13Z"
+                          transform={`translate(${22 + tree * 81} ${55 + (tree % 3) * 30}) scale(${1.15 - tree * 0.14})`}
+                        />
+                      ))}
+                    </svg>
+                  ))}
+                  <div className={styles.distantLights}>
+                    {[5, 12, 87, 92, 97].map((left, i) => (
+                      <span key={left} style={{ left: `${left}%`, bottom: `${18 + (i % 3) * 11}px` }} />
+                    ))}
+                  </div>
+                </div>
+                {seasonInfo.festive === "noel" && (
+                  <div className={styles.winterOrnaments}>
+                    {["left", "right"].map((side) => (
+                      <span key={side} className={styles.ornament} data-side={side}>
+                        <span className={styles.ornamentCord} />
+                        <span className={styles.ornamentCap} />
+                        <span className={styles.ornamentGlobe} />
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className={styles.snowfall}>
+                  {Array.from({ length: 28 }).map((_, i) => (
+                    <span
+                      key={i}
+                      className={styles.snowParticle}
+                      data-depth={i % 3}
+                      data-crystal={i % 4 === 0 || undefined}
+                      style={{
+                        left: `${(i * 43 + 5) % 99}%`,
+                        "--snow-drift": `${(i % 2 ? 1 : -1) * (22 + (i % 5) * 13)}px`,
+                        "--snow-turn": `${i * 31}deg`,
+                        animationDuration: `${(i % 3 === 0 ? 32 : i % 3 === 1 ? 24 : 18) + (i % 5) * 1.7}s`,
+                        animationDelay: `${-i * 2.9}s`,
+                      } as CSSProperties}
+                    >
+                      {i % 4 === 0 && (
+                        <svg viewBox="-12 -12 24 24" fill="none" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                          {[0, 1, 2, 3, 4, 5].map((ray) => (
+                            <path key={ray} d="M0 0V-10M0-5.5L-2.5-8M0-5.5L2.5-8" transform={`rotate(${ray * 60})`} />
+                          ))}
+                          <path d="M0-3L2.6-1.5V1.5L0 3L-2.6 1.5V-1.5Z" />
+                        </svg>
+                      )}
                     </span>
                   ))}
                 </div>
               </>
             )}
-
-            {/* ─── 1B. TẾT ÂM LỊCH: Mai vàng + Đào thắm + Đèn lồng + Pháo Tết ─── */}
-            {seasonInfo.festive === "tet" && (
-              <>
-                {/* Nắng vàng Tết ấm áp */}
-                <div className="spring-sunbeams tet-sunbeams">
-                  <span className="sunbeam sunbeam-1" />
-                  <span className="sunbeam sunbeam-2" />
-                </div>
-                <div className="spring-warm-sunray tet-warm-ray" />
-
-                {/* Đèn lồng đỏ may mắn treo 2 bên */}
-                <div className="tet-lanterns-layer">
-                  <div className="tet-lantern lantern-left">
-                    <div className="lantern-string" />
-                    <div className="lantern-body">
-                      <span className="lantern-tassel" />
-                    </div>
-                  </div>
-                  <div className="tet-lantern lantern-right">
-                    <div className="lantern-string" />
-                    <div className="lantern-body">
-                      <span className="lantern-tassel" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Hoa mai vàng và hoa đào thắm rơi dày đặc */}
-                <div className="spring-blossoms tet-blossoms">
-                  {Array.from({ length: 26 }).map((_, i) => {
-                    const isMai = i % 2 === 0;
-                    const isFullFlower = i % 3 === 0;
-                    return (
-                      <span
-                        key={`tet-blossom-${i}`}
-                        className={`blossom ${isMai ? "blossom-mai" : "blossom-dao"}`}
-                        style={{
-                          left: `${((i * 13 + 5) % 94) + 2}%`,
-                          animationDuration: `${7 + (i % 5) * 1.8}s`,
-                          animationDelay: `${(i * 0.5) % 6}s`,
-                          transform: `scale(${0.7 + (i % 4) * 0.15})`,
-                        }}
-                      >
-                        {isFullFlower ? (
-                          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                            <circle cx="12" cy="7.5" r="4.2" />
-                            <circle cx="16.5" cy="11" r="4.2" />
-                            <circle cx="14.8" cy="16.5" r="4.2" />
-                            <circle cx="9.2" cy="16.5" r="4.2" />
-                            <circle cx="7.5" cy="11" r="4.2" />
-                            <circle cx="12" cy="12" r="2.5" fill={isMai ? "#ea580c" : "#be185d"} />
-                          </svg>
-                        ) : (
-                          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                            <path d="M12 2C8 5 4 9 4 14C4 18.5 7.5 22 12 22C16.5 22 20 18.5 20 14C20 9 16 5 12 2Z" />
-                          </svg>
-                        )}
-                      </span>
-                    );
-                  })}
-                </div>
-
-                {/* Đốm vàng phúc lộc bay lơ lửng */}
-                <div className="spring-particles tet-particles">
-                  {Array.from({ length: 12 }).map((_, i) => (
-                    <span
-                      key={`tet-spark-${i}`}
-                      className="sun-speck tet-lucky-spark"
-                      style={{
-                        left: `${(i * 15 + 4) % 95}%`,
-                        animationDuration: `${6 + (i % 4) * 2}s`,
-                        animationDelay: `${(i * 0.8) % 5}s`,
-                        width: `${3 + (i % 2)}px`,
-                        height: `${3 + (i % 2)}px`,
-                      }}
-                    />
-                  ))}
-                </div>
-
-                {/* Dây pháo Tết nổ li ti phía trên */}
-                <div className="tet-firecracker-sparks">
-                  {Array.from({ length: 10 }).map((_, i) => (
-                    <span
-                      key={`fc-spark-${i}`}
-                      className="fc-spark"
-                      style={{
-                        left: `${(i * 14 + 8) % 90}%`,
-                        animationDuration: `${2 + (i % 3) * 0.8}s`,
-                        animationDelay: `${(i * 0.6) % 4}s`,
-                      }}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
-
-            {/* ─── 1C. TẾT DƯƠNG LỊCH: Pháo hoa + Confetti + Garland lấp lánh ─── */}
-            {seasonInfo.festive === "newyear" && (
-              <>
-                {/* Bầu trời đêm countdown */}
-                <div className="newyear-sky-glow" />
-
-                {/* Pháo hoa rực rỡ bùng nổ */}
-                <div className="newyear-fireworks-container">
-                  <div className="firework-burst burst-1" />
-                  <div className="firework-burst burst-2" />
-                  <div className="firework-burst burst-3" />
-                  <div className="firework-burst burst-4" />
-                  <div className="firework-burst burst-5" />
-                </div>
-
-                {/* Mưa kim tuyến confetti vàng bạc */}
-                <div className="confetti-rain">
-                  {Array.from({ length: 30 }).map((_, i) => (
-                    <span
-                      key={`confetti-${i}`}
-                      className={`confetti-piece confetti-${(i % 5) + 1}`}
-                      style={{
-                        left: `${(i * 10 + 2) % 96}%`,
-                        animationDuration: `${3.5 + (i % 4) * 1.2}s`,
-                        animationDelay: `${(i * 0.25) % 3.5}s`,
-                      }}
-                    />
-                  ))}
-                </div>
-
-                {/* Dải ngôi sao lấp lánh bay */}
-                <div className="newyear-stars">
-                  {Array.from({ length: 14 }).map((_, i) => (
-                    <span
-                      key={`ny-star-${i}`}
-                      className={`ny-star ny-star-${(i % 3) + 1}`}
-                      style={{
-                        left: `${(i * 13 + 5) % 94}%`,
-                        top: `${(i * 11 + 8) % 80}%`,
-                        animationDuration: `${2.5 + (i % 4) * 1}s`,
-                        animationDelay: `${(i * 0.5) % 4}s`,
-                      }}
-                    />
-                  ))}
-                </div>
-
-                {/* Hiệu ứng đốm sáng champagne vàng bay lên */}
-                <div className="spring-particles newyear-sparkles">
-                  {Array.from({ length: 16 }).map((_, i) => (
-                    <span
-                      key={`ny-sparkle-${i}`}
-                      className="sun-speck ny-champagne-bubble"
-                      style={{
-                        left: `${(i * 12 + 6) % 94}%`,
-                        animationDuration: `${5 + (i % 5) * 1.5}s`,
-                        animationDelay: `${(i * 0.7) % 5}s`,
-                        width: `${3 + (i % 3)}px`,
-                        height: `${3 + (i % 3)}px`,
-                      }}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
           </div>
         )}
-
-        {/* ========================================================
-            2. MÙA HẠ: PHONG CÁCH BÃI BIỂN (Sóng Biển, Cây Dừa & Hải Âu)
-           ======================================================== */}
-        {(seasonInfo.activeMode === "summer" ||
-          (seasonInfo.isTransition && seasonInfo.baseSeason === "summer")) && (
-          <div className="effect-layer summer-layer beach-theme">
-            <div className="summer-solar-flare" />
-            
-            {/* Làn gió biển mát rượi */}
-            <div className="summer-breeze breeze-1" />
-            <div className="summer-breeze breeze-2" />
-            <div className="summer-breeze breeze-3" />
-
-            {/* Chim hải âu chao lượn trên bầu trời hè */}
-            <div className="beach-seagulls">
-              <span className="seagull seagull-1" />
-              <span className="seagull seagull-2" />
-            </div>
-
-            {/* Lớp sóng biển xanh vỗ rì rào ở dưới chân trang */}
-            <div className="beach-ocean-waves" aria-hidden="true">
-              <div className="wave wave-1" />
-              <div className="wave wave-2" />
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================
-            3. MÙA THU: PHONG CÁCH THU LÁ PHONG (Lá Phong Đỏ Bay Lượn)
-           ======================================================== */}
-        {(seasonInfo.activeMode === "autumn" ||
-          (seasonInfo.isTransition &&
-            (seasonInfo.baseSeason === "autumn" || seasonInfo.baseSeason === "winter"))) && (
-          <div className="effect-layer autumn-layer">
-            <div className="autumn-leaves">
-              {Array.from({ length: 18 }).map((_, i) => (
-                <span
-                  key={`leaf-${i}`}
-                  className={`leaf leaf-${(i % 3) + 1}`}
-                  style={{
-                    left: `${((i * 16 + 11) % 94) + 2}%`,
-                    animationDuration: `${8 + (i % 5) * 2}s`,
-                    animationDelay: `${(i * 0.7) % 7}s`,
-                    transform: `scale(${0.65 + (i % 4) * 0.15})`,
-                  }}
-                >
-                  <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
-                    <path d="M12 2L9.5 7.5L4 7L6.5 12L2 14.5L7.5 17L7 22.5L12 19.5L17 22.5L16.5 17L22 14.5L17.5 12L20 7L14.5 7.5L12 2Z" />
-                  </svg>
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================
-            4. MÙA ĐÔNG: PHONG CÁCH LẠNH CÓ TUYẾT & NOEL
-           ======================================================== */}
-        {(seasonInfo.activeMode === "winter" ||
-          (seasonInfo.isTransition && seasonInfo.baseSeason === "winter")) && (
-          <div className="effect-layer winter-layer noel-theme">
-            {/* Luồng gió se lạnh lướt qua */}
-            <div className="winter-wind-streak streak-1" />
-            <div className="winter-wind-streak streak-2" />
-            <div className="winter-wind-streak streak-3" />
-
-            {/* Dải đèn nháy Noel lung linh chạy dọc mép trên */}
-            <div className="christmas-fairy-lights">
-              {Array.from({ length: 18 }).map((_, i) => (
-                <span key={`light-${i}`} className={`fairy-bulb bulb-color-${(i % 4) + 1}`} />
-              ))}
-            </div>
-
-            {/* Bông tuyết rơi dạng hoa băng tinh thể 6 cánh chân thực */}
-            <div className="winter-snowflakes">
-              {Array.from({ length: 26 }).map((_, i) => {
-                const type = i % 3;
-                const size = 13 + (i % 4) * 3;
-                return (
-                  <span
-                    key={`snow-${i}`}
-                    className="snowflake"
-                    style={{
-                      left: `${((i * 14 + 5) % 94) + 2}%`,
-                      animationDuration: `${7 + (i % 6) * 1.8}s`,
-                      animationDelay: `${(i * 0.45) % 8}s`,
-                    }}
-                  >
-                    {type === 0 ? (
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        width={size}
-                        height={size}
-                      >
-                        <line x1="12" y1="2" x2="12" y2="22" />
-                        <line x1="3.34" y1="7" x2="20.66" y2="17" />
-                        <line x1="3.34" y1="17" x2="20.66" y2="7" />
-                        <polyline points="9 5 12 7 15 5" />
-                        <polyline points="9 19 12 17 15 19" />
-                        <polyline points="5.5 8.5 7.5 10 7 12.5" />
-                        <polyline points="18.5 15.5 16.5 14 17 11.5" />
-                        <polyline points="5.5 15.5 7.5 14 7 11.5" />
-                        <polyline points="18.5 8.5 16.5 10 17 12.5" />
-                      </svg>
-                    ) : type === 1 ? (
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        width={size}
-                        height={size}
-                      >
-                        <line x1="12" y1="1" x2="12" y2="23" />
-                        <line x1="1.6" y1="6.5" x2="22.4" y2="17.5" />
-                        <line x1="1.6" y1="17.5" x2="22.4" y2="6.5" />
-                        <polygon points="12 8 15.5 12 12 16 8.5 12" />
-                        <polyline points="10 3.5 12 5.5 14 3.5" />
-                        <polyline points="10 20.5 12 18.5 14 20.5" />
-                        <polyline points="3 8.5 5 10 4 12" />
-                        <polyline points="21 15.5 19 14 20 12" />
-                        <polyline points="3 15.5 5 14 4 12" />
-                        <polyline points="21 8.5 19 10 20 12" />
-                      </svg>
-                    ) : (
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        width={size}
-                        height={size}
-                      >
-                        <line x1="12" y1="2" x2="12" y2="22" />
-                        <line x1="3.34" y1="7" x2="20.66" y2="17" />
-                        <line x1="3.34" y1="17" x2="20.66" y2="7" />
-                        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-                        <path d="m10 4 2-2 2 2M10 20l2 2 2-2" />
-                        <path d="m4 8 1 2 2-1M20 16l-1-2-2 1" />
-                        <path d="m4 16 1-2 2 1M20 8l-1 2-2-1" />
-                      </svg>
-                    )}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Tia quét nhẹ và lưới mờ tinh tế */}
-        <span className="scanline-beam" />
-        <span className="grid-fade" />
-        <span className="cursor-glow" />
       </div>
 
       {/* Season Controller: Góc dưới bên trái */}
-      <div className="season-controller">
+      <div className={`season-controller ${controllerStyles.controller}`} ref={controllerRef}>
         {menuOpen && (
-          <div className="season-menu" role="menu" aria-label="Cài đặt mùa nền">
+          <div
+            className={`season-menu ${controllerStyles.menu}`}
+            ref={menuRef}
+            id={menuId}
+            role="dialog"
+            aria-labelledby={`${menuId}-title`}
+          >
             <div className="season-menu-header">
-              <span className="season-menu-title">TRANG TRÍ THEO 4 MÙA &amp; LỄ HỘI</span>
-              <span className="season-menu-sub">
-                {seasonInfo.isTransition
-                  ? "⚡ Đang trong giai đoạn Giao Mùa tự nhiên"
-                  : "Màu nền khí hậu đặc trưng · Tự động chuẩn xác theo ngày"}
-              </span>
+              <div>
+                <span className="season-menu-title" id={`${menuId}-title`}>BỐN MÙA &amp; LỄ HỘI</span>
+                <span className="season-menu-sub">Chọn khung viền &amp; không gian theo mùa</span>
+              </div>
+              <button
+                type="button"
+                className={controllerStyles.close}
+                onClick={() => {
+                  setMenuOpen(false);
+                  toggleRef.current?.focus({ preventScroll: true });
+                }}
+                aria-label="Đóng bảng chọn mùa"
+              >
+                <IconClose size={18} />
+              </button>
             </div>
 
             <div className="season-options">
@@ -875,50 +839,56 @@ export default function Atmosphere() {
               {(["spring", "summer", "autumn", "winter"] as BaseSeason[]).map((s) => {
                 const info = SEASONS_DATA[s];
                 const isSelected = !isAuto && manualSeason === s;
+                const isCurrent = isAuto && seasonInfo.baseSeason === s;
                 return (
                   <div key={s} className="season-option-wrapper">
                     <button
                       type="button"
                       className={`season-option-btn ${isSelected ? "is-active" : ""}`}
                       onClick={() => handleSelect(s)}
+                      aria-pressed={isSelected}
+                      aria-expanded={s === "spring" ? isSelected : undefined}
+                      aria-controls={s === "spring" && isSelected ? `${menuId}-spring` : undefined}
+                      data-current={isCurrent || undefined}
+                      data-season-option={s}
                     >
-                      <span className="season-opt-icon">{info.icon}</span>
+                      <span className="season-opt-icon" aria-hidden="true">{info.icon}</span>
                       <span className="season-opt-text">
                         <span className="season-opt-name">{info.name}</span>
                         <span className="season-opt-desc">{info.description}</span>
+                      </span>
+                      <span className={controllerStyles.selection} aria-hidden="true">
+                        {isSelected ? <IconCheck size={16} /> : isCurrent ? "Theo lịch" : ""}
                       </span>
                     </button>
 
                     {/* Khi chọn Mùa Xuân, hiển thị tùy chọn: Xuân ngoài Tết, Tết Âm Lịch, Tết Dương Lịch */}
                     {s === "spring" && isSelected && (
-                      <div className="spring-sub-options">
+                      <div className="spring-sub-options" id={`${menuId}-spring`} role="group" aria-label="Dịp lễ mùa Xuân">
                         <button
                           type="button"
                           className={`sub-tet-btn ${springSubMode === "natural" ? "is-sub-active" : ""}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSpringSubMode("natural");
-                          }}
+                          onClick={() => handleSpringSelect("natural")}
+                          data-spring-option="natural"
+                          aria-pressed={springSubMode === "natural"}
                         >
                           🌸 Xuân Tự Nhiên (Ngoài dịp Tết)
                         </button>
                         <button
                           type="button"
                           className={`sub-tet-btn ${springSubMode === "tet-am" ? "is-sub-active" : ""}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSpringSubMode("tet-am");
-                          }}
+                          onClick={() => handleSpringSelect("tet-am")}
+                          data-spring-option="tet-am"
+                          aria-pressed={springSubMode === "tet-am"}
                         >
                           🧧 Tết Âm Lịch (20 Chạp - 10 Giêng)
                         </button>
                         <button
                           type="button"
                           className={`sub-tet-btn ${springSubMode === "tet-duong" ? "is-sub-active" : ""}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSpringSubMode("tet-duong");
-                          }}
+                          onClick={() => handleSpringSelect("tet-duong")}
+                          data-spring-option="tet-duong"
+                          aria-pressed={springSubMode === "tet-duong"}
                         >
                           🎆 Tết Dương Lịch (31/12 - 2/1)
                         </button>
@@ -927,14 +897,16 @@ export default function Atmosphere() {
                   </div>
                 );
               })}
+            </div>
 
               {/* Nút khớp ngày thực tế (Mặc định) */}
               <button
                 type="button"
                 className={`season-auto-btn ${isAuto ? "is-active" : ""}`}
                 onClick={() => handleSelect("auto")}
+                aria-pressed={isAuto}
               >
-                <span className="season-auto-icon">🔄</span>
+                <span className="season-auto-icon" aria-hidden="true">🔄</span>
                 <span className="season-auto-text">
                   <span className="season-auto-title">
                     Khớp ngày thực tế ({todayStr})
@@ -942,29 +914,37 @@ export default function Atmosphere() {
                   <span className="season-auto-sub">
                     {seasonInfo.isTransition
                       ? "⚡ Tự động khớp tiết Giao Mùa hiện tại"
-                      : "Tự động trang trí Tết, Noel, Biển, Thu theo lịch"}
+                      : "Tự cập nhật theo ngày trên thiết bị"}
                   </span>
                 </span>
                 <span className="season-auto-tag">Auto</span>
               </button>
-            </div>
           </div>
         )}
 
         <button
           type="button"
-          className="season-toggle-btn"
-          onClick={() => setMenuOpen(!menuOpen)}
+          className={`season-toggle-btn ${controllerStyles.toggle}`}
+          ref={toggleRef}
+          onClick={() => setMenuOpen(value => !value)}
           aria-expanded={menuOpen}
-          aria-label="Xem hiệu ứng mùa"
+          aria-controls={menuId}
+          aria-haspopup="dialog"
+          aria-label={`${menuOpen ? "Đóng" : "Mở"} bảng chọn mùa. ${seasonInfo.badgeLabel}. ${isAuto ? "Tự động theo ngày" : "Đã chọn thủ công"}`}
           title={`Mùa hiện tại: ${seasonInfo.badgeLabel} (${isAuto ? "Tự động" : "Thủ công"})`}
         >
-          <span className="season-icon-indicator">{seasonInfo.badgeIcon}</span>
+          <span className="season-icon-indicator" aria-hidden="true">{seasonInfo.badgeIcon}</span>
           <span className="season-label-indicator">
             <span className="season-name-text">{seasonInfo.badgeLabel}</span>
-            <span className="season-status-dot" />
           </span>
+          <span className={controllerStyles.modeTag} aria-hidden="true">{isAuto ? "Auto" : "Đã chọn"}</span>
+          <svg className={controllerStyles.chevron} width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
+        <span className={controllerStyles.live} role="status" aria-live="polite">
+          {seasonInfo.badgeLabel}. {isAuto ? "Tự động theo ngày" : "Đã chọn thủ công"}.
+        </span>
       </div>
     </>
   );

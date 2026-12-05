@@ -1,0 +1,1036 @@
+.seasonal {
+  --scene-surface: linear-gradient(145deg, #111b19 0%, #0b1113 52%, #171119 100%);
+  --ambient-primary: rgb(58 145 111 / 24%);
+  --ambient-secondary: rgb(203 116 147 / 19%);
+  --ambient-light: rgb(248 225 179 / 9%);
+  --scene-veil: rgb(9 16 18 / 55%);
+  --petal-light: #ffe9ee;
+  --petal-mid: #e9a1b4;
+  --petal-shade: #b65e7a;
+  --dust-color: #e4cea0;
+  --firework-color: #ecd3a0;
+}
+
+:global(html[data-theme="light"]) .seasonal {
+  --scene-surface: linear-gradient(145deg, #f0f6ef 0%, #fffaf5 52%, #faedf1 100%);
+  --ambient-primary: rgb(103 172 139 / 22%);
+  --ambient-secondary: rgb(223 152 174 / 24%);
+  --ambient-light: rgb(255 241 197 / 55%);
+  --scene-veil: rgb(255 250 246 / 62%);
+  --petal-light: #fff5f7;
+  --petal-mid: #d991aa;
+  --petal-shade: #aa5777;
+  --dust-color: #a48545;
+}
+
+.seasonal[data-festive-mode="tet"] {
+  --scene-surface: linear-gradient(150deg, #301015 0%, #170c10 49%, #200d0f 100%);
+  --ambient-primary: rgb(175 32 44 / 33%);
+  --ambient-secondary: rgb(194 135 49 / 19%);
+  --ambient-light: rgb(231 165 76 / 12%);
+  --scene-veil: rgb(23 10 14 / 57%);
+  --petal-light: #fff1ac;
+  --petal-mid: #e8bc57;
+  --petal-shade: #aa7428;
+  --dust-color: #efd092;
+}
+
+:global(html[data-theme="light"]) .seasonal[data-festive-mode="tet"] {
+  --scene-surface: linear-gradient(150deg, #f6e2db 0%, #fff7eb 49%, #f8e7dd 100%);
+  --ambient-primary: rgb(182 39 48 / 18%);
+  --ambient-secondary: rgb(210 158 58 / 25%);
+  --ambient-light: rgb(255 223 153 / 45%);
+  --scene-veil: rgb(255 247 235 / 65%);
+  --petal-light: #ffed9f;
+  --petal-mid: #d7a33c;
+  --petal-shade: #9a6524;
+  --dust-color: #ae7a2e;
+}
+
+.seasonal[data-festive-mode="newyear"] {
+  --scene-surface: linear-gradient(155deg, #111d36 0%, #090f20 52%, #181727 100%);
+  --ambient-primary: rgb(85 120 189 / 27%);
+  --ambient-secondary: rgb(202 171 111 / 19%);
+  --ambient-light: rgb(173 145 199 / 16%);
+  --scene-veil: rgb(8 14 29 / 57%);
+}
+
+:global(html[data-theme="light"]) .seasonal[data-festive-mode="newyear"] {
+  --scene-surface: linear-gradient(155deg, #e2e8f1 0%, #faf7f0 52%, #ede8ef 100%);
+  --ambient-primary: rgb(60 88 143 / 23%);
+  --ambient-secondary: rgb(200 169 111 / 26%);
+  --ambient-light: rgb(144 129 171 / 18%);
+  --scene-veil: rgb(250 247 240 / 66%);
+  --firework-color: #927239;
+}
+
+/* A dedicated base avoids the global spring palette and its cascade order. */
+.base {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 65% 75% at 0% 14%, var(--ambient-primary), transparent 74%),
+    radial-gradient(ellipse 55% 65% at 100% 30%, var(--ambient-secondary), transparent 74%),
+    radial-gradient(ellipse 65% 45% at 70% 0%, var(--ambient-light), transparent 75%),
+    var(--scene-surface);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 800px;
+}
+
+/* Keep the reading plane quiet while leaving the outer atmosphere visible. */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(ellipse 42% 64% at 43% 46%, var(--scene-veil), transparent 100%);
+}
+
+.ambient,
+.falling,
+.dust,
+.lanterns,
+.fireworks {
+  position: absolute;
+  inset: 0;
+}
+
+.ambient::before,
+.ambient::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.ambient::before {
+  top: -35%;
+  right: -15%;
+  width: 95%;
+  height: 105%;
+  background: conic-gradient(from 155deg at 65% 0%, transparent 0deg, var(--ambient-light) 13deg, transparent 24deg, var(--ambient-light) 35deg, transparent 47deg);
+  filter: blur(22px);
+  transform-origin: 65% 0;
+  animation: orchardLight 28s ease-in-out infinite alternate;
+}
+
+.ambient::after {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 12% 24% at 0% 72%, var(--ambient-primary), transparent 100%),
+    radial-gradient(ellipse 16% 28% at 100% 88%, var(--ambient-secondary), transparent 100%);
+  filter: blur(18px);
+}
+
+.seasonal[data-festive-mode="tet"] .ambient::before {
+  background:
+    radial-gradient(ellipse at 20% 35%, var(--ambient-primary), transparent 55%),
+    radial-gradient(ellipse at 80% 50%, var(--ambient-secondary), transparent 60%);
+}
+
+.seasonal[data-festive-mode="newyear"] .ambient::before {
+  top: -20%;
+  right: -25%;
+  width: 145%;
+  height: 85%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 75% 13% at 50% 47%, var(--ambient-secondary), transparent 100%),
+    radial-gradient(ellipse 80% 22% at 50% 57%, var(--ambient-primary), transparent 100%),
+    radial-gradient(ellipse 65% 16% at 40% 70%, var(--ambient-light), transparent 100%);
+  transform: rotate(-18deg);
+  animation: auroraDrift 32s ease-in-out infinite alternate;
+}
+
+.bokeh {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--ambient-light), var(--ambient-primary) 58%, transparent 74%);
+  box-shadow: inset 0 0 14px var(--ambient-light);
+  filter: blur(3px);
+  opacity: 0.55;
+  animation: bokehDrift 24s ease-in-out infinite alternate;
+}
+
+.bokeh:nth-child(2n) {
+  background: radial-gradient(circle at 40% 35%, var(--ambient-light), var(--ambient-secondary) 55%, transparent 74%);
+  filter: blur(8px);
+  opacity: 0.4;
+}
+
+.falling {
+  perspective: 800px;
+}
+
+.particle {
+  --particle-opacity: 0.52;
+  position: absolute;
+  top: -35px;
+  width: 12px;
+  height: 17px;
+  opacity: 0;
+  animation: petalFall 24s linear infinite;
+}
+
+.particle[data-depth="0"] {
+  --particle-opacity: 0.28;
+  width: 8px;
+  height: 11px;
+  filter: blur(1.8px);
+}
+
+.particle[data-depth="2"] {
+  --particle-opacity: 0.42;
+  width: 19px;
+  height: 25px;
+  filter: blur(0.6px);
+}
+
+.petal {
+  border-radius: 75% 22% 65% 38% / 70% 30% 75% 38%;
+  background: linear-gradient(135deg, var(--petal-light) 4%, var(--petal-mid) 49%, var(--petal-shade) 100%);
+  box-shadow: inset 1px 1px 2px rgb(255 255 255 / 55%), inset -1px -2px 3px rgb(98 27 49 / 18%), 1px 3px 5px rgb(0 0 0 / 10%);
+}
+
+.petal::after {
+  content: "";
+  position: absolute;
+  inset: 15% 28% 12% 45%;
+  border-left: 1px solid rgb(255 255 255 / 42%);
+  border-radius: 50%;
+  transform: rotate(30deg);
+}
+
+.seasonal[data-festive-mode="tet"] .petal {
+  border-radius: 62% 52% 65% 16%;
+}
+
+.dust span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--dust-color);
+  box-shadow: 0 0 7px var(--ambient-light);
+  opacity: 0.35;
+  animation: dustDrift 18s ease-in-out infinite alternate;
+}
+
+.dust span:nth-child(3n) {
+  width: 2px;
+  height: 2px;
+  filter: blur(1px);
+}
+
+.lantern {
+  position: absolute;
+  top: -12px;
+  left: clamp(24px, 5vw, 84px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(58px, 6vw, 86px);
+  transform-origin: top center;
+  animation: lanternSway 10s ease-in-out infinite alternate;
+}
+
+.lantern[data-side="right"] {
+  right: clamp(24px, 5vw, 84px);
+  left: auto;
+  transform: scale(0.82);
+  animation-delay: -6s;
+}
+
+.lanternCord {
+  width: 1px;
+  height: clamp(80px, 13vh, 120px);
+  background: linear-gradient(#8d572b, #d6b475);
+}
+
+.lanternCrown,
+.lanternFoot {
+  z-index: 1;
+  width: 42%;
+  height: 6px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #805125, #f0d18a 36%, #bd914d 70%, #6c421e);
+  box-shadow: 0 1px 3px rgb(31 8 8 / 35%);
+}
+
+.lanternBody {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.16;
+  margin: -1px 0;
+  border: 1px solid rgb(219 158 71 / 64%);
+  border-radius: 46%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 12%, rgb(99 17 23 / 22%) 13% 14%, transparent 15% 24%),
+    radial-gradient(ellipse at 43% 40%, #f6b967 0%, #e86a3d 22%, #b72928 57%, #68151f 100%);
+  box-shadow: inset 7px 0 12px rgb(62 7 18 / 42%), inset -7px -4px 12px rgb(68 8 17 / 55%), 0 0 30px rgb(224 82 37 / 16%), 0 6px 12px rgb(20 4 9 / 20%);
+}
+
+.lanternBody::before,
+.lanternBody::after {
+  content: "";
+  position: absolute;
+  inset: 0 17%;
+  border-inline: 1px solid rgb(255 206 119 / 43%);
+  border-radius: 50%;
+}
+
+.lanternBody::after {
+  inset-inline: 35%;
+}
+
+.lanternFoot {
+  height: 5px;
+}
+
+.lanternTassel {
+  position: relative;
+  width: 10px;
+  height: 27px;
+  margin-top: 12px;
+  border-radius: 2px 2px 4px 4px;
+  background: repeating-linear-gradient(90deg, #d2a256 0 1px, #9d3e28 1px 3px);
+}
+
+.lanternTassel::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 4px;
+  width: 2px;
+  height: 14px;
+  background: #c89b54;
+}
+
+.confetti {
+  width: 5px;
+  height: 13px;
+  border-radius: 1px;
+  background: linear-gradient(115deg, #8e6c36, #f6e5b8 42%, #c7a061 62%, #71542b);
+  box-shadow: inset 1px 0 rgb(255 255 255 / 50%);
+}
+
+.confetti:nth-child(3n + 2) {
+  background: linear-gradient(115deg, #6e7b8c, #f2f2ed 43%, #aeb8c8 65%, #737d8e);
+}
+
+.confetti:nth-child(3n) {
+  background: linear-gradient(115deg, #966c65, #ecd6c3 43%, #caa896 65%, #805e5e);
+}
+
+.confetti[data-depth="0"] {
+  width: 3px;
+  height: 7px;
+}
+
+.confetti[data-depth="2"] {
+  width: 7px;
+  height: 17px;
+}
+
+.firework {
+  position: absolute;
+  top: 9%;
+  left: -1%;
+  width: clamp(190px, 23vw, 340px);
+  height: auto;
+  color: var(--firework-color);
+  stroke: currentColor;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  opacity: 0.65;
+}
+
+.firework:nth-child(2) {
+  top: 4%;
+  right: -1%;
+  left: auto;
+  width: clamp(180px, 21vw, 310px);
+}
+
+.firework:nth-child(3) {
+  top: 52%;
+  right: 3%;
+  left: auto;
+  width: clamp(150px, 17vw, 250px);
+  opacity: 0.4;
+}
+
+.fireworkLaunch {
+  stroke-dasharray: 12 110;
+  stroke-dashoffset: 12;
+  opacity: 0;
+  animation: fireworkLaunch 13.5s ease-out infinite;
+  animation-delay: var(--burst-delay);
+}
+
+.fireworkTrails {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: fireworkBloom 13.5s ease-out infinite;
+  animation-delay: var(--burst-delay);
+}
+
+.fireworkTrails path {
+  stroke-dasharray: 26 110;
+  stroke-dashoffset: 26;
+  animation: fireworkTrail 13.5s ease-out infinite;
+  animation-delay: var(--burst-delay);
+}
+
+@keyframes orchardLight {
+  from { transform: rotate(-6deg); opacity: 0.55; }
+  to { transform: rotate(4deg); opacity: 0.8; }
+}
+
+@keyframes auroraDrift {
+  from { transform: translate3d(-2%, 0, 0) rotate(-18deg); }
+  to { transform: translate3d(3%, 5%, 0) rotate(-12deg); }
+}
+
+@keyframes bokehDrift {
+  from { transform: translate3d(-10px, 12px, 0) scale(0.95); }
+  to { transform: translate3d(15px, -18px, 0) scale(1.08); }
+}
+
+@keyframes petalFall {
+  0% { transform: translate3d(0, -4vh, 0) rotateZ(var(--turn)) rotateY(20deg); opacity: 0; }
+  12%, 82% { opacity: var(--particle-opacity); }
+  48% { transform: translate3d(var(--drift), 52vh, 0) rotateZ(calc(var(--turn) + 120deg)) rotateY(150deg); }
+  100% { transform: translate3d(calc(var(--drift) * -0.6), 112vh, 0) rotateZ(calc(var(--turn) + 270deg)) rotateY(320deg); opacity: 0; }
+}
+
+@keyframes dustDrift {
+  from { transform: translate3d(0, 14px, 0); opacity: 0.16; }
+  to { transform: translate3d(14px, -28px, 0); opacity: 0.42; }
+}
+
+@keyframes lanternSway {
+  from { rotate: -3deg; }
+  to { rotate: 3deg; }
+}
+
+/* Each burst gets a launch, a slow radial bloom, then several seconds of rest. */
+@keyframes fireworkLaunch {
+  0% { stroke-dashoffset: 12; opacity: 0; }
+  4% { opacity: 0.55; }
+  12% { stroke-dashoffset: -100; opacity: 0; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+
+@keyframes fireworkBloom {
+  0%, 12% { transform: scale(0.2); opacity: 0; }
+  19% { opacity: 0.85; }
+  39% { transform: translateY(6px) scale(1); opacity: 0.55; }
+  55%, 100% { transform: translateY(18px) scale(1.1); opacity: 0; }
+}
+
+@keyframes fireworkTrail {
+  0%, 12% { stroke-dashoffset: 26; }
+  20% { stroke-dashoffset: -12; }
+  55%, 100% { stroke-dashoffset: -110; }
+}
+
+@media (max-width: 640px) {
+  .falling .particle:nth-child(2n),
+  .dust span:nth-child(2n),
+  .bokeh:nth-child(n + 5),
+  .firework:nth-child(3) {
+    display: none;
+  }
+
+  .particle[data-depth="2"] {
+    width: 14px;
+    height: 19px;
+  }
+
+  .confetti[data-depth="2"] {
+    width: 5px;
+    height: 12px;
+  }
+
+  .lantern {
+    left: 12px;
+    width: 46px;
+    opacity: 0.8;
+  }
+
+  .lantern[data-side="right"] {
+    right: 12px;
+  }
+
+  .lanternCord {
+    height: 83px;
+  }
+
+  .firework {
+    left: -45px;
+    width: 190px;
+    opacity: 0.45;
+  }
+
+  .firework:nth-child(2) {
+    top: 25%;
+    right: -50px;
+    width: 180px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .falling,
+  .dust,
+  .fireworks {
+    display: none;
+  }
+
+  .scene *,
+  .scene *::before,
+  .scene *::after {
+    animation: none;
+  }
+}
+
+/* Match the active scene; base-season is only authoritative during transitions. */
+.seasonal:is([data-season-mode="summer"], [data-season-mode="transition"][data-base-season="summer"]) {
+  --scene-surface: linear-gradient(155deg, #0d252b 0%, #08161d 49%, #0c2428 100%);
+  --ambient-primary: rgb(48 177 169 / 23%);
+  --ambient-secondary: rgb(87 176 185 / 17%);
+  --ambient-light: rgb(245 214 152 / 15%);
+  --scene-veil: rgb(7 20 27 / 68%);
+  --caustic-color: #84e0de;
+  --sea-glint: #c5efea;
+  --wave-back: rgb(74 168 174 / 12%);
+  --wave-mid: rgb(56 151 159 / 15%);
+  --wave-front: rgb(70 181 172 / 13%);
+  --wave-crest: rgb(177 234 225 / 22%);
+}
+
+:global(html[data-theme="light"]) .seasonal:is([data-season-mode="summer"], [data-season-mode="transition"][data-base-season="summer"]) {
+  --scene-surface: linear-gradient(155deg, #e2f2ef 0%, #f5faf7 49%, #e2f0eb 100%);
+  --ambient-primary: rgb(69 169 163 / 23%);
+  --ambient-secondary: rgb(116 203 202 / 23%);
+  --ambient-light: rgb(255 223 159 / 58%);
+  --scene-veil: rgb(247 251 247 / 76%);
+  --caustic-color: #3aadae;
+  --sea-glint: #328e98;
+  --wave-back: rgb(77 169 175 / 14%);
+  --wave-mid: rgb(58 166 166 / 15%);
+  --wave-front: rgb(82 176 160 / 17%);
+  --wave-crest: rgb(247 255 248 / 65%);
+}
+
+.seasonal:is([data-season-mode="autumn"], [data-season-mode="transition"][data-base-season="autumn"]) {
+  --scene-surface: linear-gradient(150deg, #2a1c19 0%, #171217 51%, #211619 100%);
+  --ambient-primary: rgb(188 102 44 / 24%);
+  --ambient-secondary: rgb(159 64 50 / 22%);
+  --ambient-light: rgb(246 185 101 / 17%);
+  --scene-veil: rgb(24 17 23 / 68%);
+  --dust-color: #dbb374;
+}
+
+:global(html[data-theme="light"]) .seasonal:is([data-season-mode="autumn"], [data-season-mode="transition"][data-base-season="autumn"]) {
+  --scene-surface: linear-gradient(150deg, #f2e3d3 0%, #faf4eb 51%, #f1e0d7 100%);
+  --ambient-primary: rgb(200 127 62 / 23%);
+  --ambient-secondary: rgb(179 94 67 / 18%);
+  --ambient-light: rgb(255 214 147 / 52%);
+  --scene-veil: rgb(251 246 236 / 76%);
+  --dust-color: #a77a40;
+}
+
+.seasonal:is([data-season-mode="winter"], [data-season-mode="transition"][data-base-season="winter"]) {
+  --scene-surface: linear-gradient(155deg, #142331 0%, #0b131f 50%, #12232a 100%);
+  --ambient-primary: rgb(116 174 197 / 23%);
+  --ambient-secondary: rgb(68 139 124 / 20%);
+  --ambient-light: rgb(192 221 234 / 16%);
+  --scene-veil: rgb(10 19 31 / 67%);
+  --aurora-silver: rgb(139 188 212 / 24%);
+  --aurora-green: rgb(108 186 163 / 18%);
+  --frost-color: rgb(199 224 237 / 13%);
+  --snow-color: #e3f1f8;
+  --fir-far: #486569;
+  --fir-near: #2d4c48;
+  --ornament-light: #f2f6f5;
+  --ornament-mid: #9eaeb7;
+  --ornament-shade: #3d5264;
+}
+
+:global(html[data-theme="light"]) .seasonal:is([data-season-mode="winter"], [data-season-mode="transition"][data-base-season="winter"]) {
+  --scene-surface: linear-gradient(155deg, #e0eaf0 0%, #f3f7f8 50%, #e1ecea 100%);
+  --ambient-primary: rgb(121 167 192 / 22%);
+  --ambient-secondary: rgb(108 157 139 / 19%);
+  --ambient-light: rgb(224 240 248 / 52%);
+  --scene-veil: rgb(245 248 249 / 77%);
+  --aurora-silver: rgb(98 150 179 / 19%);
+  --aurora-green: rgb(107 170 145 / 18%);
+  --frost-color: rgb(255 255 255 / 57%);
+  --snow-color: #6b8d9f;
+  --fir-far: #a0b6b5;
+  --fir-near: #6c9186;
+  --ornament-light: #ffffff;
+  --ornament-mid: #c1cfd5;
+  --ornament-shade: #627d8a;
+}
+
+.landscape::after {
+  background: radial-gradient(ellipse 48% 68% at 45% 44%, var(--scene-veil) 15%, transparent 100%);
+}
+
+.coastalSun {
+  position: absolute;
+  top: -13%;
+  right: -7%;
+  width: clamp(240px, 42vw, 660px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 55% 36%, var(--ambient-light), transparent 66%);
+}
+
+.caustics {
+  position: absolute;
+  right: -12%;
+  bottom: 3%;
+  width: 78%;
+  height: 49%;
+  color: var(--caustic-color);
+  opacity: 0.22;
+  mask-image: radial-gradient(ellipse at 80% 75%, #000, transparent 72%);
+}
+
+.causticSheet {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  filter: blur(0.8px);
+  transform-origin: bottom right;
+  transform: perspective(700px) rotateX(38deg) rotateZ(-12deg);
+  animation: causticDrift 26s ease-in-out infinite alternate;
+}
+
+.causticSheet:nth-child(2) {
+  opacity: 0.5;
+  stroke-width: 2.4;
+  filter: blur(2px);
+  animation-direction: alternate-reverse;
+  animation-duration: 34s;
+  animation-delay: -11s;
+}
+
+.seaGlints,
+.shoreWaves,
+.mapleLeaves,
+.winterHorizon,
+.winterOrnaments,
+.snowfall {
+  position: absolute;
+  inset: 0;
+}
+
+.seaGlint {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--sea-glint);
+  box-shadow: 0 0 8px var(--ambient-light);
+  opacity: 0.24;
+  animation: seaGlintFloat 18s ease-in-out infinite alternate;
+}
+
+.seaGlint:not([data-bubble])::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: -4px;
+  width: 12px;
+  height: 1px;
+  background: var(--sea-glint);
+  opacity: 0.65;
+}
+
+.seaGlint[data-bubble="true"] {
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--sea-glint);
+  background: radial-gradient(circle at 30% 25%, var(--sea-glint), transparent 36%);
+  box-shadow: inset -2px -2px 4px var(--ambient-primary);
+}
+
+.shoreWaves {
+  top: auto;
+  bottom: -20px;
+  height: clamp(90px, 16vh, 170px);
+}
+
+.shoreWave {
+  position: absolute;
+  bottom: 0;
+  left: -30%;
+  width: 160%;
+  height: 100%;
+  fill: var(--wave-back);
+  stroke: var(--wave-crest);
+  stroke-width: 1;
+  animation: shoreSwell 23s ease-in-out infinite alternate;
+}
+
+.shoreWave:nth-child(2) {
+  bottom: -20px;
+  height: 92%;
+  fill: var(--wave-mid);
+  animation-duration: 19s;
+  animation-delay: -9s;
+  animation-direction: alternate-reverse;
+}
+
+.shoreWave:nth-child(3) {
+  bottom: -40px;
+  height: 88%;
+  fill: var(--wave-front);
+  animation-duration: 27s;
+  animation-delay: -13s;
+}
+
+.mapleLeaves,
+.snowfall {
+  perspective: 800px;
+}
+
+.mapleParticle {
+  --leaf-plane: 0px;
+  --leaf-opacity: 0.55;
+  --maple-light: #eeb774;
+  --maple-mid: #bd6635;
+  --maple-shade: #632c23;
+  position: absolute;
+  top: -65px;
+  width: 28px;
+  height: 33px;
+  opacity: 0;
+  animation: mapleTumble 29s linear infinite;
+}
+
+.mapleParticle[data-tone="1"] {
+  --maple-light: #de9269;
+  --maple-mid: #a54731;
+  --maple-shade: #55262a;
+}
+
+.mapleParticle[data-tone="2"] {
+  --maple-light: #f3cf85;
+  --maple-mid: #cf8c3b;
+  --maple-shade: #7b4524;
+}
+
+.mapleParticle[data-depth="0"] {
+  --leaf-plane: -170px;
+  --leaf-opacity: 0.28;
+  width: 17px;
+  height: 21px;
+  filter: blur(1.5px);
+}
+
+.mapleParticle[data-depth="2"] {
+  --leaf-plane: 65px;
+  --leaf-opacity: 0.38;
+  width: 41px;
+  height: 48px;
+  filter: blur(0.35px);
+}
+
+.mapleParticle svg,
+.snowParticle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mapleBlade {
+  stroke: var(--maple-shade);
+  stroke-width: 0.65;
+  stroke-linejoin: round;
+  filter: drop-shadow(1px 2px 1px rgb(35 14 14 / 18%));
+}
+
+.mapleVeins {
+  stroke: #f9d89e;
+  stroke-width: 0.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.52;
+}
+
+.seasonal:is([data-season-mode="winter"], [data-season-mode="transition"][data-base-season="winter"]) .ambient::before {
+  top: -19%;
+  right: -36%;
+  width: 110%;
+  height: 118%;
+  border-radius: 48%;
+  background:
+    radial-gradient(ellipse 15% 70% at 67% 43%, var(--aurora-silver), transparent 100%),
+    radial-gradient(ellipse 12% 66% at 78% 53%, var(--aurora-green), transparent 100%),
+    radial-gradient(ellipse 20% 58% at 50% 35%, var(--ambient-light), transparent 100%);
+  filter: blur(24px);
+  transform: rotate(-24deg);
+  animation: winterAurora 34s ease-in-out infinite alternate;
+}
+
+.frostEdges {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 18% 68% at -4% 42%, var(--frost-color), transparent 100%),
+    radial-gradient(ellipse 22% 55% at 105% 72%, var(--frost-color), transparent 100%);
+}
+
+.winterHorizon {
+  top: auto;
+  height: clamp(130px, 22vh, 230px);
+  background: linear-gradient(transparent 58%, var(--frost-color) 180%);
+}
+
+.evergreenBank {
+  position: absolute;
+  bottom: -24px;
+  left: -25px;
+  width: clamp(180px, 25vw, 360px);
+  height: auto;
+  fill: var(--fir-far);
+  opacity: 0.48;
+}
+
+.evergreenBank[data-side="right"] {
+  right: -25px;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+.evergreenBank path[data-depth="1"] {
+  fill: var(--fir-near);
+}
+
+.distantLights {
+  position: absolute;
+  inset: 0;
+}
+
+.distantLights span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #e9c795;
+  box-shadow: 0 0 9px 2px rgb(227 183 117 / 14%);
+  filter: blur(0.8px);
+  opacity: 0.6;
+}
+
+.ornament {
+  position: absolute;
+  top: 0;
+  left: clamp(25px, 5vw, 80px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(29px, 3.3vw, 47px);
+  opacity: 0.7;
+  transform-origin: top center;
+  animation: winterOrnamentSway 17s ease-in-out infinite alternate;
+}
+
+.ornament[data-side="right"] {
+  --ornament-light: #c7ddd0;
+  --ornament-mid: #638d79;
+  --ornament-shade: #263e3c;
+  right: clamp(25px, 5vw, 80px);
+  left: auto;
+  width: clamp(24px, 2.7vw, 39px);
+  animation-delay: -8s;
+}
+
+.ornamentCord {
+  width: 1px;
+  height: clamp(96px, 16vh, 155px);
+  background: linear-gradient(transparent, var(--ornament-mid));
+}
+
+.ornament[data-side="right"] .ornamentCord {
+  height: clamp(150px, 24vh, 230px);
+}
+
+.ornamentCap {
+  width: 24%;
+  height: 5px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, #71848e, #e3ebe9 42%, #899b9f);
+}
+
+.ornamentGlobe {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid rgb(219 236 231 / 40%);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 14% 24% at 27% 25%, rgb(255 255 255 / 77%), transparent 100%),
+    radial-gradient(circle at 34% 28%, var(--ornament-light), var(--ornament-mid) 42%, var(--ornament-shade) 100%);
+  box-shadow: inset -5px -5px 8px rgb(19 38 49 / 25%), 2px 5px 10px rgb(4 15 25 / 14%);
+}
+
+.snowParticle {
+  --snow-plane: 0px;
+  --snow-opacity: 0.48;
+  position: absolute;
+  top: -40px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--snow-color);
+  color: var(--snow-color);
+  opacity: 0;
+  animation: snowDrift 26s linear infinite;
+}
+
+.snowParticle[data-depth="0"] {
+  --snow-plane: -160px;
+  --snow-opacity: 0.28;
+  width: 3px;
+  height: 3px;
+  filter: blur(1px);
+}
+
+.snowParticle[data-depth="2"] {
+  --snow-plane: 70px;
+  --snow-opacity: 0.56;
+  width: 6px;
+  height: 6px;
+  filter: blur(0.4px);
+}
+
+.snowParticle[data-crystal="true"] {
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  background: none;
+}
+
+.snowParticle[data-crystal="true"][data-depth="0"] {
+  width: 12px;
+  height: 12px;
+}
+
+.snowParticle[data-crystal="true"][data-depth="2"] {
+  width: 26px;
+  height: 26px;
+}
+
+@keyframes causticDrift {
+  from { transform: perspective(700px) rotateX(38deg) rotateZ(-12deg) translate3d(-14px, 12px, 0) scale(0.98); }
+  to { transform: perspective(700px) rotateX(33deg) rotateZ(-8deg) translate3d(18px, -10px, 0) scale(1.05); }
+}
+
+@keyframes seaGlintFloat {
+  from { transform: translate3d(0, 14px, 0); opacity: 0.12; }
+  to { transform: translate3d(var(--glint-drift), -22px, 0); opacity: 0.38; }
+}
+
+@keyframes shoreSwell {
+  from { transform: translate3d(-3%, 7px, 0) scaleY(0.94); }
+  to { transform: translate3d(3%, -3px, 0) scaleY(1.04); }
+}
+
+@keyframes mapleTumble {
+  0% { transform: translate3d(0, -5vh, var(--leaf-plane)) rotateZ(var(--leaf-turn)) rotateX(25deg) rotateY(15deg); opacity: 0; }
+  12%, 82% { opacity: var(--leaf-opacity); }
+  48% { transform: translate3d(var(--leaf-drift), 55vh, var(--leaf-plane)) rotateZ(calc(var(--leaf-turn) + 130deg)) rotateX(-30deg) rotateY(155deg); }
+  100% { transform: translate3d(calc(var(--leaf-drift) * -0.55), 132vh, var(--leaf-plane)) rotateZ(calc(var(--leaf-turn) + 290deg)) rotateX(35deg) rotateY(340deg); opacity: 0; }
+}
+
+@keyframes winterAurora {
+  from { transform: translate3d(-2%, -2%, 0) rotate(-24deg); opacity: 0.7; }
+  to { transform: translate3d(3%, 4%, 0) rotate(-16deg); opacity: 0.95; }
+}
+
+@keyframes winterOrnamentSway {
+  from { rotate: -2deg; }
+  to { rotate: 2deg; }
+}
+
+@keyframes snowDrift {
+  0% { transform: translate3d(0, -4vh, var(--snow-plane)) rotateZ(var(--snow-turn)); opacity: 0; }
+  10%, 86% { opacity: var(--snow-opacity); }
+  48% { transform: translate3d(var(--snow-drift), 53vh, var(--snow-plane)) rotateZ(calc(var(--snow-turn) + 60deg)); }
+  100% { transform: translate3d(calc(var(--snow-drift) * -0.4), 130vh, var(--snow-plane)) rotateZ(calc(var(--snow-turn) + 135deg)); opacity: 0; }
+}
+
+@media (max-width: 640px) {
+  .mapleParticle:nth-child(2n),
+  .snowParticle:nth-child(2n),
+  .seaGlint:nth-child(2n),
+  .causticSheet:nth-child(2),
+  .ornament[data-side="left"] {
+    display: none;
+  }
+
+  .caustics {
+    right: -24%;
+    width: 115%;
+    height: 37%;
+    opacity: 0.16;
+  }
+
+  .shoreWaves {
+    bottom: -25px;
+    height: 105px;
+  }
+
+  .mapleParticle[data-depth="2"] {
+    width: 29px;
+    height: 35px;
+  }
+
+  .snowParticle[data-crystal="true"][data-depth="2"] {
+    width: 21px;
+    height: 21px;
+  }
+
+  .evergreenBank {
+    width: 154px;
+    opacity: 0.34;
+  }
+
+  .ornament[data-side="right"] {
+    right: 14px;
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapleLeaves,
+  .snowfall,
+  .seaGlints {
+    display: none;
+  }
+
+  .landscape *,
+  .landscape *::before,
+  .landscape *::after {
+    animation: none;
+  }
+
+  .seasonal[data-season-mode] .landscape .ambient::before {
+    animation: none;
+  }
+}

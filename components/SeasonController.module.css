@@ -1,0 +1,252 @@
+.controller:global(.season-controller) {
+  --picker-surface: #10171d;
+  --picker-raised: #1a242b;
+  --picker-text: #edf2f3;
+  --picker-muted: #acb9c3;
+  --picker-rim: rgb(192 223 220 / 21%);
+  --picker-accent: #a7d7c6;
+  --picker-tint: rgb(167 215 198 / 9%);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 60;
+}
+
+:global(html[data-theme="light"]) .controller {
+  --picker-surface: #f8fbfa;
+  --picker-raised: #ffffff;
+  --picker-text: #1b3038;
+  --picker-muted: #516873;
+  --picker-rim: rgb(36 83 78 / 21%);
+  --picker-accent: #28665a;
+  --picker-tint: rgb(40 102 90 / 7%);
+}
+
+.controller .menu:global(.season-menu) {
+  display: flex;
+  flex-direction: column;
+  width: min(352px, calc(100vw - 32px));
+  max-height: min(650px, calc(100dvh - 104px - env(safe-area-inset-bottom) - env(safe-area-inset-top)));
+  padding: 8px;
+  overflow: hidden;
+  color: var(--picker-text);
+  border: 1px solid var(--picker-rim);
+  border-radius: 20px;
+  background: linear-gradient(145deg, var(--picker-raised), var(--picker-surface) 35%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 3px 0 -1px var(--picker-surface), 0 4px 0 -1px var(--picker-rim), 0 20px 48px rgb(0 0 0 / 28%);
+  animation: pickerReveal 160ms ease-out;
+}
+
+.menu:global(.season-menu) :global(.season-menu-header) {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 6px 4px 12px 10px;
+  margin: 0 4px 6px;
+  border-bottom-color: var(--picker-rim);
+}
+
+.menu:global(.season-menu) :global(.season-menu-title) {
+  font-size: 12px;
+  color: var(--picker-accent);
+  line-height: 1.5;
+  letter-spacing: .09em;
+}
+
+.menu:global(.season-menu) :global(.season-menu-sub) {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--picker-muted);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--picker-rim);
+  border-radius: 12px;
+  color: var(--picker-muted);
+  background: var(--picker-surface);
+  cursor: pointer;
+}
+
+.menu:global(.season-menu) :global(.season-options) {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--picker-rim) transparent;
+  padding: 2px 4px 5px;
+  gap: 4px;
+}
+
+.menu:global(.season-menu) :global(.season-option-btn),
+.menu:global(.season-menu) :global(.season-auto-btn) {
+  min-height: 66px;
+  padding: 10px;
+  gap: 10px;
+  border-radius: 12px;
+  border-color: transparent;
+  color: var(--picker-text);
+  background: transparent;
+}
+
+.menu:global(.season-menu) :global(.season-opt-text),
+.menu:global(.season-menu) :global(.season-auto-text) {
+  min-width: 0;
+  gap: 3px;
+}
+
+.menu:global(.season-menu) :global(.season-opt-name),
+.menu:global(.season-menu) :global(.season-auto-title) {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.menu:global(.season-menu) :global(.season-opt-desc),
+.menu:global(.season-menu) :global(.season-auto-sub) {
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--picker-muted);
+}
+
+.menu:global(.season-menu) :global(.season-opt-icon),
+.menu:global(.season-menu) :global(.season-auto-icon) {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--picker-rim);
+  border-radius: 11px;
+  background: linear-gradient(145deg, var(--picker-raised), var(--picker-surface));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 3px 5px rgb(0 0 0 / 9%);
+  font-size: 20px;
+}
+
+.menu:global(.season-menu) :global(.season-option-btn:hover),
+.menu:global(.season-menu) :global(.season-auto-btn:hover),
+.menu:global(.season-menu) :global(.season-option-btn.is-active),
+.menu:global(.season-menu) :global(.season-auto-btn.is-active),
+.menu:global(.season-menu) :global(.season-option-btn[data-current="true"]) {
+  background: var(--picker-tint);
+  border-color: var(--picker-rim);
+  color: var(--picker-text);
+}
+
+.menu:global(.season-menu) :global(.season-option-btn.is-active),
+.menu:global(.season-menu) :global(.season-auto-btn.is-active) {
+  box-shadow: inset 2px 0 0 var(--picker-accent), inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+
+.selection {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  color: var(--picker-accent);
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.menu:global(.season-menu) :global(.spring-sub-options) {
+  margin: 3px 4px 10px 28px;
+  padding: 0 0 0 12px;
+  border-left-color: var(--picker-rim);
+  gap: 5px;
+}
+
+.menu:global(.season-menu) :global(.sub-tet-btn) {
+  min-height: 44px;
+  padding: 9px 10px;
+  border-color: var(--picker-rim);
+  border-radius: 9px;
+  background: var(--picker-surface);
+  color: var(--picker-text);
+  font-size: 11px;
+  line-height: 1.5;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.menu:global(.season-menu) :global(.sub-tet-btn:hover),
+.menu:global(.season-menu) :global(.sub-tet-btn.is-sub-active) {
+  border-color: var(--picker-accent);
+  background: var(--picker-tint);
+  color: var(--picker-accent);
+}
+
+.menu:global(.season-menu) :global(.season-auto-btn) {
+  flex-shrink: 0;
+  width: calc(100% - 8px);
+  margin: 6px 4px 4px;
+  border-color: var(--picker-rim);
+}
+
+.menu:global(.season-menu) :global(.season-auto-tag),
+.modeTag {
+  flex-shrink: 0;
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--picker-accent);
+  background: var(--picker-tint);
+}
+
+.controller .toggle:global(.season-toggle-btn) {
+  min-height: 44px;
+  max-width: min(360px, calc(100vw - 88px));
+  padding: 8px 11px;
+  gap: 7px;
+  color: var(--picker-text);
+  border-color: var(--picker-rim);
+  background: var(--picker-surface);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%), 0 5px 14px rgb(0 0 0 / 14%);
+}
+
+.toggle :global(.season-label-indicator) { min-width: 0; }
+
+.toggle :global(.season-name-text) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.chevron {
+  flex-shrink: 0;
+  transition: rotate 160ms ease;
+}
+
+.toggle[aria-expanded="true"] .chevron { rotate: 180deg; }
+
+.controller button:focus-visible {
+  outline: 2px solid var(--picker-accent);
+  outline-offset: -3px;
+}
+
+.close:hover { color: var(--picker-text); }
+
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes pickerReveal {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controller .menu:global(.season-menu) { animation: none; }
+  .controller .toggle:global(.season-toggle-btn),
+  .chevron { transition: none; }
+}
