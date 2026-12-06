@@ -84,8 +84,8 @@ export default function Skills() {
                 lập kế hoạch phân bổ tác vụ cho từng Subagent.
               </p>
               <div className="agent-tool-tags">
-                <span>Claude Opus / 3.7</span>
-                <span>Antigravity CLI</span>
+                <span>Claude Code</span>
+                <span>Antigravity CLI/ IDE</span>
                 <span>OpenAI Codex</span>
                 <span>OpenCode CLI</span>
               </div>
