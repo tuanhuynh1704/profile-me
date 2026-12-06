@@ -113,10 +113,10 @@ export default function Hero() {
                   <span className="pulse-dot-green" aria-hidden="true" />
                   ACTIVE
                 </span>
-                <span className="award-mini-pill">
+                {/* <span className="award-mini-pill">
                   <IconAward size={13} />
                   NTTU 2026
-                </span>
+                </span> */}
               </div>
 
               {/* Bottom Info HUD Card */}
