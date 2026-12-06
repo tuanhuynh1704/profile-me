@@ -3,7 +3,7 @@
 import { useId } from "react";
 import styles from "./HolidayPortraitFrame.module.css";
 
-export type Holiday = "spring-natural" | "tet" | "newyear" | "summer" | "autumn" | "winter";
+export type Holiday = "spring-natural" | "tet" | "newyear" | "summer" | "autumn" | "winter" | "birthday";
 
 const finishes: Record<Holiday, { metal: string[]; enamel: string[] }> = {
   "spring-natural": {
@@ -30,12 +30,17 @@ const finishes: Record<Holiday, { metal: string[]; enamel: string[] }> = {
     metal: ["#f6fdff", "#829ba9", "#f3ffff", "#5b7788", "#c5dce3", "#ffffff", "#8da9b7"],
     enamel: ["#c2eee6", "#32736c", "#143f43", "#91c5be"],
   },
+  birthday: {
+    metal: ["#e5f7ff", "#639bc8", "#f0fbff", "#2e5f96", "#a7d9f1", "#f7fdff", "#5f9fc7"],
+    enamel: ["#97dfff", "#248bce", "#174777", "#72c8f2"],
+  },
 };
 
 export default function HolidayPortraitFrame({ holiday, christmas = false }: { holiday: Holiday; christmas?: boolean }) {
   const id = useId().replace(/:/g, "");
   const spring = holiday === "spring-natural";
   const tet = holiday === "tet";
+  const birthday = holiday === "birthday";
   const finish = finishes[holiday];
   const ref = (name: string) => `url(#${id}-${name})`;
 
@@ -65,7 +70,7 @@ export default function HolidayPortraitFrame({ holiday, christmas = false }: { h
             <stop stopColor="#ffbe7d" /><stop offset=".32" stopColor="#ef5b48" /><stop offset=".75" stopColor="#b51e31" /><stop offset="1" stopColor="#6f1423" />
           </radialGradient>
           <linearGradient id={`${id}-gold`} x1="-15" y1="-20" x2="18" y2="20" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#fff7cd" /><stop offset=".4" stopColor="#efd08a" /><stop offset=".65" stopColor="#a36a25" /><stop offset="1" stopColor="#f9df99" />
+            <stop stopColor={birthday ? "#eefaff" : "#fff7cd"} /><stop offset=".4" stopColor={birthday ? "#99d9ff" : "#efd08a"} /><stop offset=".65" stopColor={birthday ? "#347fb4" : "#a36a25"} /><stop offset="1" stopColor={birthday ? "#c2eaff" : "#f9df99"} />
           </linearGradient>
           <filter id={`${id}-depth`} x="-70%" y="-60%" width="240%" height="250%" colorInterpolationFilters="sRGB">
             <feDropShadow dx="0" dy="3" stdDeviation="2" floodColor="#130e13" floodOpacity=".35" />
@@ -88,6 +93,24 @@ export default function HolidayPortraitFrame({ holiday, christmas = false }: { h
             <path d="M0 -21 L0 1 -21 -5 -6 -7Z M0 1 L13 21 0 13Z M0 1 L21 -5 10 5Z" fill="#fff5cf" opacity=".6" />
             <path d="M0 1 L-13 21 -10 5Z M0 1 L6 -7 0 -21Z" fill="#925a24" opacity=".45" />
           </g>
+          {holiday === "birthday" && (
+            <>
+              <radialGradient id={`${id}-balloon-sun`} cx="28%" cy="22%" r="85%">
+                <stop stopColor="#fff8cc" /><stop offset=".4" stopColor="#ffc849" /><stop offset="1" stopColor="#e68a13" />
+              </radialGradient>
+              <radialGradient id={`${id}-balloon-coral`} cx="28%" cy="22%" r="85%">
+                <stop stopColor="#fff1dd" /><stop offset=".4" stopColor="#ff6861" /><stop offset="1" stopColor="#ca304a" />
+              </radialGradient>
+              <linearGradient id={`${id}-birthday-ribbon`} x1="-15" y1="-20" x2="18" y2="20" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#fff6cf" /><stop offset=".4" stopColor="#ffd45c" /><stop offset=".65" stopColor="#df9c20" /><stop offset="1" stopColor="#ffe7a1" />
+              </linearGradient>
+              <g id={`${id}-balloon`}>
+                <ellipse cy="-6" rx="14" ry="18" stroke="#fff1d6" strokeWidth=".7" />
+                <path d="M0 12-3 17H3Z" />
+                <path d="M-7-16Q-11-11-10-5" stroke="#ffffff" strokeOpacity=".7" strokeWidth="2" strokeLinecap="round" />
+              </g>
+            </>
+          )}
           {holiday === "summer" && (
             <>
               <radialGradient id={`${id}-pearl`} cx="30%" cy="20%" r="85%">
@@ -145,9 +168,9 @@ export default function HolidayPortraitFrame({ holiday, christmas = false }: { h
         <rect x="9" y="14" width="342" height="470" rx="31" stroke="#0b1115" strokeOpacity=".5" strokeWidth="13" />
         <rect x="9" y="9" width="342" height="474" rx="31" stroke={ref("metal")} strokeWidth="12" />
         <rect x="9" y="9" width="342" height="474" rx="31" stroke={ref("enamel")} strokeWidth="7" />
-        <rect x="9" y="9" width="342" height="474" rx="31" stroke="#fff3cd" strokeOpacity=".28" strokeWidth=".7" />
+        <rect x="9" y="9" width="342" height="474" rx="31" stroke={birthday ? "#e4f5ff" : "#fff3cd"} strokeOpacity=".28" strokeWidth=".7" />
         <rect x="16" y="16" width="328" height="460" rx="24" stroke={ref("metal")} strokeWidth="1.5" />
-        <path d="M9 80 V39 Q9 9 39 9 H105 M255 483 H321 Q351 483 351 453 V413" stroke="#fff5d9" strokeOpacity=".7" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M9 80 V39 Q9 9 39 9 H105 M255 483 H321 Q351 483 351 453 V413" stroke={birthday ? "#ecf9ff" : "#fff5d9"} strokeOpacity=".7" strokeWidth="1.5" strokeLinecap="round" />
 
         {spring || tet ? (
           <>
@@ -191,6 +214,58 @@ export default function HolidayPortraitFrame({ holiday, christmas = false }: { h
             </g>
           </>
         ) : null}
+
+        {holiday === "birthday" && (
+          <>
+            <rect x="11" y="11" width="338" height="470" rx="29" stroke="#e4f5ff" strokeOpacity=".8" strokeWidth="1" strokeDasharray="1 7" strokeLinecap="round" />
+            <g data-birthday-ornament="bunting" filter={ref("depth")}>
+              <path d="M66 5Q180 37 300 5" stroke={ref("gold")} strokeWidth="1.3" strokeLinecap="round" />
+              {["#58a9e8", "#91d7f6", "#b9e8ff", "#e8f7ff", "#b9e8ff", "#91d7f6", "#58a9e8"].map((color, i) => (
+                <path key={i} d="M-9 0H9L0 17Z" transform={`translate(${93 + i * 29} ${12 + (3 - Math.abs(3 - i)) * 2.5}) rotate(${(3 - i) * 4})`} fill={color} stroke="#e4f5ff" strokeWidth=".65" />
+              ))}
+            </g>
+            <g data-birthday-ornament="balloons">
+              <path d="M333 28Q317 62 344 94 M356 36Q371 61 344 94 M344 94Q336 104 345 115" stroke={ref("gold")} strokeWidth="1" strokeLinecap="round" />
+              <g className={styles.birthdayBalloons}>
+                <use href={`#${id}-balloon`} transform="translate(331 15) rotate(-18)" fill={ref("balloon-coral")} filter={ref("depth")} />
+                <use href={`#${id}-balloon`} transform="translate(355 24) rotate(14)" fill={ref("balloon-sun")} filter={ref("depth")} />
+              </g>
+              <path d="M344 94Q328 83 332 93Q335 100 344 94Q359 83 355 93Q352 100 344 94 M344 94 337 104 M344 94 352 103" stroke={ref("gold")} strokeWidth="2" strokeLinecap="round" />
+            </g>
+            <g data-birthday-ornament="gift" transform="translate(13 476) rotate(-12)" filter={ref("depth")}>
+              <rect x="-16" y="-13" width="33" height="31" rx="3" fill="#9457ec" stroke="#e5ccff" strokeWidth=".8" />
+              <rect x="-19" y="-17" width="39" height="9" rx="2" fill="#b38aff" stroke="#f0ddff" strokeWidth=".8" />
+              <path d="M-3-17H4V18H-3Z" fill={ref("birthday-ribbon")} />
+              <path d="M0-17C-25-17-16-36-5-23L0-17C25-17 16-36 5-23Z" fill={ref("birthday-ribbon")} stroke="#fff0b3" strokeWidth=".7" />
+              <path d="M-12-4V12" stroke="#f5e9ff" strokeOpacity=".45" strokeWidth="1.5" strokeLinecap="round" />
+            </g>
+            <g data-birthday-ornament="cake" transform="translate(345 477) rotate(8)" filter={ref("depth")}>
+              <rect x="-21" y="-10" width="42" height="26" rx="5" fill="#f89a40" stroke="#ffe2ab" strokeWidth=".8" />
+              <path d="M-21-6V-9Q-21-14-16-14H16Q21-14 21-9V-5Q17 2 13-4Q9-9 5-3Q0 4-5-3Q-9-9-13-4Q-17 2-21-6Z" fill="#fff7e6" stroke="#fffdfa" strokeWidth=".7" />
+              <path d="M-18 8H18" stroke="#ffce65" strokeWidth="3" />
+              {[-11, 0, 11].map((x, i) => (
+                <g key={x}>
+                  <rect x={x - 1.6} y="-26" width="3.2" height="12" rx="1" fill={["#27b9d4", "#9b5de5", "#36c990"][i]} />
+                  <path className={styles.sparkle} d={`M${x}-28Q${x - 5}-31 ${x}-37Q${x + 5}-31 ${x}-28Z`} fill={ref("birthday-ribbon")} />
+                </g>
+              ))}
+              <path d="M-26 17H26" stroke={ref("birthday-ribbon")} strokeWidth="3" strokeLinecap="round" />
+            </g>
+            <g data-birthday-ornament="date" transform="translate(180 483)" filter={ref("depth")}>
+              <rect x="-33" y="-10" width="66" height="20" rx="10" fill="#164d78" stroke={ref("gold")} strokeWidth="1.4" />
+              <text textAnchor="middle" y="4" fill="#eaf8ff" fontSize="11" fontWeight="700" letterSpacing="1.5">17 / 04</text>
+            </g>
+            {[[8, 136, -20], [351, 159, 20], [9, 327, 25], [352, 374, -25]].map(([x, y, angle], i) => (
+              <g key={y} transform={`translate(${x} ${y}) rotate(${angle})`}>
+                <rect x="-2" y="-4" width="4" height="8" rx="1" fill={i % 2 ? "#8ccbf3" : "#c9eeff"} />
+                <circle cx={i % 2 ? -7 : 7} cy="13" r="2" fill="#54a7e1" />
+              </g>
+            ))}
+            <g className={styles.sparkle} stroke={ref("gold")} strokeWidth="1.4" strokeLinecap="round">
+              <path d="M10 209V223M3 216H17 M351 269V281M345 275H357 M81 478V488M76 483H86 M271 478V488M266 483H276" />
+            </g>
+          </>
+        )}
 
         {holiday === "summer" && (
           <>

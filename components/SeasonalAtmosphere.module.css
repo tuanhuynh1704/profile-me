@@ -64,6 +64,30 @@
   --firework-color: #927239;
 }
 
+.seasonal[data-festive-mode="birthday"] {
+  --scene-surface: linear-gradient(145deg, #071b32 0%, #08121f 52%, #102f4b 100%);
+  --ambient-primary: rgb(32 127 207 / 28%);
+  --ambient-secondary: rgb(70 169 225 / 22%);
+  --ambient-light: rgb(157 219 255 / 12%);
+  --scene-veil: rgb(6 20 36 / 60%);
+  --petal-light: #e0f5ff;
+  --petal-mid: #78bee9;
+  --petal-shade: #347ab5;
+  --dust-color: #abdfff;
+}
+
+:global(html[data-theme="light"]) .seasonal[data-festive-mode="birthday"] {
+  --scene-surface: linear-gradient(145deg, #e2f2ff 0%, #f4fbff 52%, #ddecfb 100%);
+  --ambient-primary: rgb(59 142 211 / 20%);
+  --ambient-secondary: rgb(92 184 233 / 23%);
+  --ambient-light: rgb(209 240 255 / 60%);
+  --scene-veil: rgb(240 249 255 / 70%);
+  --petal-light: #f0fbff;
+  --petal-mid: #90c9ed;
+  --petal-shade: #4383b8;
+  --dust-color: #4b8fbd;
+}
+
 /* A dedicated base avoids the global spring palette and its cascade order. */
 .base {
   position: absolute;
@@ -209,6 +233,10 @@
 
 .seasonal[data-festive-mode="tet"] .petal {
   border-radius: 62% 52% 65% 16%;
+}
+
+.seasonal[data-festive-mode="birthday"] .petal {
+  box-shadow: inset 1px 1px 2px rgb(255 255 255 / 55%), inset -1px -2px 3px rgb(22 78 119 / 18%), 1px 3px 5px rgb(0 0 0 / 10%);
 }
 
 .dust span {

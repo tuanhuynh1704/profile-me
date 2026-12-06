@@ -18,6 +18,7 @@
 .summer { --ornament-shadow: #254e51; }
 .autumn { --ornament-shadow: #542d25; }
 .winter { --ornament-shadow: #203b49; }
+.birthday { --ornament-shadow: #153954; }
 
 .branch,
 .starCluster {
@@ -43,6 +44,12 @@
 }
 
 .tide { animation: tideDrift 8s ease-in-out infinite alternate; }
+
+.birthdayBalloons {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: lanternSway 8s ease-in-out infinite;
+}
 
 .portrait:global(.portrait-container) {
   --portrait-role: #f0c0c8;
@@ -155,6 +162,17 @@
   --portrait-panel: linear-gradient(125deg, rgb(21 42 45 / 97%), rgb(14 25 34 / 96%));
 }
 
+:global(html[data-festive="birthday"]) .portrait {
+  --portrait-role: #a9dcff;
+  --portrait-motto: #d2eeff;
+  --portrait-panel: linear-gradient(125deg, rgb(15 45 72 / 97%), rgb(9 25 44 / 96%));
+}
+
+:global(html[data-festive="birthday"]) .portrait :global(.portrait-frame),
+:global(html[data-festive="birthday"]) .portrait :global(.portrait-bottom-info) {
+  border-color: rgb(153 211 248 / 40%);
+}
+
 @keyframes lanternSway {
   0%, 100% { transform: rotate(-3deg); }
   50% { transform: rotate(3deg); }
@@ -184,6 +202,10 @@
     /* Leaves extend beyond the rim; leave room for their soft shadows too. */
     max-width: min(calc(100vw - 88px), 73vw);
   }
+
+  :global(html[data-festive="birthday"]) .portrait {
+    max-width: calc(100vw - 88px);
+  }
 }
 
 @media (max-width: 380px) {
@@ -212,6 +234,7 @@
   .lantern,
   .sparkle,
   .palm,
+  .birthdayBalloons,
   .tide { animation: none; }
 
   .portrait:global(.portrait-container):hover,

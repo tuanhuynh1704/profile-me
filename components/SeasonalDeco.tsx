@@ -33,7 +33,7 @@ export function SeasonalAvatarDeco() {
   const effectiveSeason = (currentSeason !== "transition" ? currentSeason : baseSeason) || "winter";
 
   let holiday: Holiday;
-  if (currentFestive === "tet" || currentFestive === "newyear" || currentFestive === "spring-natural") {
+  if (currentFestive === "tet" || currentFestive === "newyear" || currentFestive === "spring-natural" || currentFestive === "birthday") {
     holiday = currentFestive;
   } else if (currentFestive === "noel") {
     holiday = "winter";
