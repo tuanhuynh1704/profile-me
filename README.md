@@ -174,6 +174,6 @@ Dự án được phân phối dưới giấy phép **MIT License**. Bạn đư�
 
 * **Tác giả**: Huỳnh Anh Tuấn
 * **Chuyên môn**: Full-stack & AI Systems Developer
-* **GitHub**: [github.com/TuanHuynh05](https://github.com/TuanHuynh05)
-* **LinkedIn**: [linkedin.com/in/tuanhuynh05](https://linkedin.com/in/tuanhuynh05)
-* **Email**: contact@tuanhuynh.dev
+* **GitHub**: [github.com/TuanHuynh05](https://github.com/TuanHuynh1704)
+* **LinkedIn**: [linkedin.com/in/tuanhuynh1704](#)
+* **Email**: tuanhuynh170424@gmail.com

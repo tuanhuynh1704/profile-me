@@ -1,5 +1,5 @@
 export type BaseSeason = "spring" | "summer" | "autumn" | "winter";
-type FestiveMode = "none" | "spring-natural" | "beach" | "autumn" | "newyear" | "tet" | "noel";
+type FestiveMode = "none" | "spring-natural" | "beach" | "autumn" | "newyear" | "tet" | "noel" | "birthday";
 
 export const SEASONS_DATA: Record<BaseSeason, { name: string; icon: string; dateRange: string; description: string }> = {
   spring: {
@@ -34,7 +34,7 @@ interface HolidayDefinition {
   calendar: "solar" | "lunar";
   day: number;
   month: number;
-  festive?: "newyear" | "tet" | "noel";
+  festive?: "newyear" | "tet" | "noel" | "birthday";
 }
 
 export const HOLIDAYS: readonly HolidayDefinition[] = [
@@ -43,6 +43,7 @@ export const HOLIDAYS: readonly HolidayDefinition[] = [
   { id: "doctors-day", name: "Ngày Thầy thuốc Việt Nam", calendar: "solar", day: 27, month: 2 },
   { id: "international-womens-day", name: "Quốc tế Phụ nữ", calendar: "solar", day: 8, month: 3 },
   { id: "youth-union-day", name: "Ngày thành lập Đoàn", calendar: "solar", day: 26, month: 3 },
+  { id: "birthday", name: "Sinh nhật", calendar: "solar", day: 17, month: 4, festive: "birthday" },
   { id: "reunification-day", name: "Giải phóng miền Nam", calendar: "solar", day: 30, month: 4 },
   { id: "labour-day", name: "Quốc tế Lao động", calendar: "solar", day: 1, month: 5 },
   { id: "ho-chi-minh-birthday", name: "Sinh nhật Bác", calendar: "solar", day: 19, month: 5 },
@@ -119,13 +120,13 @@ export function getSeasonAppearance(season: BaseSeason, holiday?: HolidayOccurre
     spring: "spring-natural", summer: "beach", autumn: "autumn", winter: "none",
   };
   const festive = holiday?.festive ?? seasonalFestive[season];
-  const festiveIcons = { newyear: "🎆", tet: "🧧", noel: "🎄" };
+  const festiveIcons = { newyear: "🎆", tet: "🧧", noel: "🎄", birthday: "✦" };
   return {
     activeMode: season,
     baseSeason: season,
     festive,
     badgeLabel: holiday?.name ?? SEASONS_DATA[season].name,
-    badgeIcon: festive === "newyear" || festive === "tet" || festive === "noel"
+    badgeIcon: festive === "newyear" || festive === "tet" || festive === "noel" || festive === "birthday"
       ? festiveIcons[festive] : SEASONS_DATA[season].icon,
   };
 }

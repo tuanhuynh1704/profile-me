@@ -78,8 +78,8 @@ html[data-theme="light"] {
 
 /* ─── 1. XUÂN TỰ NHIÊN (NGOÀI DỊP TẾT): Hoa Đào Phấn & Chồi Non Xanh ─── */
 html[data-festive="spring-natural"],
-html[data-season="spring"]:not([data-festive="tet"]):not([data-festive="newyear"]),
-html[data-base-season="spring"]:not([data-festive="tet"]):not([data-festive="newyear"]) {
+html[data-season="spring"]:not([data-festive="tet"]):not([data-festive="newyear"]):not([data-festive="birthday"]),
+html[data-base-season="spring"]:not([data-festive="tet"]):not([data-festive="newyear"]):not([data-festive="birthday"]) {
   --theme-accent: #f43f5e;
   --theme-accent-2: #10b981;
   --theme-accent-bg: rgba(244, 63, 94, 0.14);
@@ -97,8 +97,8 @@ html[data-base-season="spring"]:not([data-festive="tet"]):not([data-festive="new
 }
 
 html[data-theme="light"][data-festive="spring-natural"],
-html[data-theme="light"][data-season="spring"]:not([data-festive="tet"]):not([data-festive="newyear"]),
-html[data-theme="light"][data-base-season="spring"]:not([data-festive="tet"]):not([data-festive="newyear"]) {
+html[data-theme="light"][data-season="spring"]:not([data-festive="tet"]):not([data-festive="newyear"]):not([data-festive="birthday"]),
+html[data-theme="light"][data-base-season="spring"]:not([data-festive="tet"]):not([data-festive="newyear"]):not([data-festive="birthday"]) {
   --theme-accent: #e11d48;
   --theme-accent-2: #059669;
   --theme-accent-bg: rgba(244, 63, 94, 0.08);
@@ -335,6 +335,41 @@ html[data-theme="light"][data-base-season="winter"]:not([data-festive="noel"]):n
   --theme-title-grad: linear-gradient(115deg, #0f172a 12%, #075985 45%, #0284c7 80%, #38bdf8 98%);
 }
 
+/* Birthday: ocean blue and pale blue highlights. */
+html[data-festive="birthday"] {
+  --theme-accent: #59b7f5;
+  --theme-accent-2: #a6ddff;
+  --theme-accent-bg: rgba(56, 154, 230, 0.14);
+  --theme-accent-border: rgba(89, 183, 245, 0.35);
+  --theme-pulse: #38a5ed;
+  --theme-pulse-glow: rgba(56, 165, 237, 0.7);
+  --theme-btn-primary-bg: linear-gradient(135deg, #399fe4 0%, #1976be 55%, #14538e 100%);
+  --theme-btn-primary-text: #ffffff;
+  --theme-btn-primary-shadow: rgba(25, 118, 190, 0.38);
+  --theme-badge-bg: rgba(57, 159, 228, 0.1);
+  --theme-badge-border: rgba(89, 183, 245, 0.3);
+  --theme-badge-text: #e4f5ff;
+  --theme-badge-icon: #85ceff;
+  --theme-title-grad: linear-gradient(115deg, #ffffff 15%, #b7e4ff 45%, #59b7f5 80%, #edf9ff 95%);
+}
+
+html[data-theme="light"][data-festive="birthday"] {
+  --theme-accent: #156dad;
+  --theme-accent-2: #287fbd;
+  --theme-accent-bg: rgba(21, 109, 173, 0.08);
+  --theme-accent-border: rgba(21, 109, 173, 0.25);
+  --theme-pulse: #1976be;
+  --theme-pulse-glow: rgba(25, 118, 190, 0.65);
+  --theme-btn-primary-bg: linear-gradient(135deg, #2589ce 0%, #156dad 55%, #124e85 100%);
+  --theme-btn-primary-text: #ffffff;
+  --theme-btn-primary-shadow: rgba(21, 109, 173, 0.3);
+  --theme-badge-bg: #e8f5ff;
+  --theme-badge-border: #b3dfff;
+  --theme-badge-text: #173d5c;
+  --theme-badge-icon: #156dad;
+  --theme-title-grad: linear-gradient(115deg, #10283f 12%, #155787 45%, #1976be 80%, #287fbd 98%);
+}
+
 html[data-theme="light"] body {
   background-color: #f8fafc;
   color: #0f172a;
@@ -369,6 +404,16 @@ html[data-theme="light"] .atmosphere[data-season-mode="spring"] .monochrome-base
     radial-gradient(ellipse 75% 55% at 85% 15%, rgba(254, 240, 138, 0.55) 0%, transparent 60%),
     radial-gradient(ellipse 65% 45% at 50% 85%, rgba(253, 230, 138, 0.4) 0%, transparent 65%),
     linear-gradient(160deg, #fff1f2 0%, #fffbeb 50%, #fdf2f8 100%);
+}
+
+html[data-festive="birthday"] body,
+html[data-festive="birthday"] .atmosphere {
+  background-color: #08192c;
+}
+
+html[data-theme="light"][data-festive="birthday"] body,
+html[data-theme="light"][data-festive="birthday"] .atmosphere {
+  background-color: #e7f4ff;
 }
 
 /* 2. MÙA HẠ: Nắng nhiệt đới & Biển trời xanh biếc mát lạnh (Azure Ocean & Sunlight) */

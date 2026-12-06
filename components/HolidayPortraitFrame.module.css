@@ -18,6 +18,7 @@
 .summer { --ornament-shadow: #254e51; }
 .autumn { --ornament-shadow: #542d25; }
 .winter { --ornament-shadow: #203b49; }
+.birthday { --ornament-shadow: #153954; }
 
 .branch,
 .starCluster {
@@ -43,6 +44,36 @@
 }
 
 .tide { animation: tideDrift 8s ease-in-out infinite alternate; }
+
+.birthdayBalloons {
+  /* Both balloon strings remain anchored at the shared bow in SVG coordinates. */
+  transform-box: view-box;
+  transform-origin: 344px 94px;
+  animation: birthdayBalloonSway 4.8s ease-in-out infinite;
+}
+
+.birthdayBalloonSun {
+  animation-duration: 6.2s;
+  animation-delay: -2.1s;
+  animation-direction: reverse;
+}
+
+.birthdayFlame {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 0 1.5px rgb(255 190 60 / 60%));
+  animation: birthdayFlameFlicker 1.6s ease-in-out infinite;
+}
+
+.birthdayFlame[data-birthday-flame="1"] {
+  animation-duration: 1.9s;
+  animation-delay: -.55s;
+}
+
+.birthdayFlame[data-birthday-flame="2"] {
+  animation-duration: 1.4s;
+  animation-delay: -1.1s;
+}
 
 .portrait:global(.portrait-container) {
   --portrait-role: #f0c0c8;
@@ -155,9 +186,32 @@
   --portrait-panel: linear-gradient(125deg, rgb(21 42 45 / 97%), rgb(14 25 34 / 96%));
 }
 
+:global(html[data-festive="birthday"]) .portrait {
+  --portrait-role: #a9dcff;
+  --portrait-motto: #d2eeff;
+  --portrait-panel: linear-gradient(125deg, rgb(15 45 72 / 97%), rgb(9 25 44 / 96%));
+}
+
+:global(html[data-festive="birthday"]) .portrait :global(.portrait-frame),
+:global(html[data-festive="birthday"]) .portrait :global(.portrait-bottom-info) {
+  border-color: rgb(153 211 248 / 40%);
+}
+
 @keyframes lanternSway {
   0%, 100% { transform: rotate(-3deg); }
   50% { transform: rotate(3deg); }
+}
+
+@keyframes birthdayBalloonSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+@keyframes birthdayFlameFlicker {
+  0%, 100% { opacity: .9; transform: scale(.95, 1) rotate(-4deg); }
+  20% { opacity: 1; transform: scale(1.06, 1.16) rotate(4deg); }
+  45% { opacity: .82; transform: scale(.88, .92) rotate(-6deg); }
+  70% { opacity: 1; transform: scale(1, 1.1) rotate(2deg); }
 }
 
 @keyframes glint {
@@ -183,6 +237,10 @@
   :global(html[data-base-season="autumn"]) .portrait {
     /* Leaves extend beyond the rim; leave room for their soft shadows too. */
     max-width: min(calc(100vw - 88px), 73vw);
+  }
+
+  :global(html[data-festive="birthday"]) .portrait {
+    max-width: calc(100vw - 88px);
   }
 }
 
@@ -212,6 +270,8 @@
   .lantern,
   .sparkle,
   .palm,
+  .birthdayBalloons,
+  .birthdayFlame,
   .tide { animation: none; }
 
   .portrait:global(.portrait-container):hover,
