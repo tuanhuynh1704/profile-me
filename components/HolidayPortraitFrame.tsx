@@ -225,9 +225,13 @@ export default function HolidayPortraitFrame({ holiday, christmas = false }: { h
               ))}
             </g>
             <g data-birthday-ornament="balloons">
-              <path d="M333 28Q317 62 344 94 M356 36Q371 61 344 94 M344 94Q336 104 345 115" stroke={ref("gold")} strokeWidth="1" strokeLinecap="round" />
-              <g className={styles.birthdayBalloons}>
+              <path d="M344 94Q336 104 345 115" stroke={ref("gold")} strokeWidth="1" strokeLinecap="round" />
+              <g className={styles.birthdayBalloons} data-birthday-balloon="coral">
+                <path d="M333 28Q317 62 344 94" stroke={ref("gold")} strokeWidth="1" strokeLinecap="round" />
                 <use href={`#${id}-balloon`} transform="translate(331 15) rotate(-18)" fill={ref("balloon-coral")} filter={ref("depth")} />
+              </g>
+              <g className={`${styles.birthdayBalloons} ${styles.birthdayBalloonSun}`} data-birthday-balloon="sun">
+                <path d="M356 36Q371 61 344 94" stroke={ref("gold")} strokeWidth="1" strokeLinecap="round" />
                 <use href={`#${id}-balloon`} transform="translate(355 24) rotate(14)" fill={ref("balloon-sun")} filter={ref("depth")} />
               </g>
               <path d="M344 94Q328 83 332 93Q335 100 344 94Q359 83 355 93Q352 100 344 94 M344 94 337 104 M344 94 352 103" stroke={ref("gold")} strokeWidth="2" strokeLinecap="round" />
@@ -246,7 +250,7 @@ export default function HolidayPortraitFrame({ holiday, christmas = false }: { h
               {[-11, 0, 11].map((x, i) => (
                 <g key={x}>
                   <rect x={x - 1.6} y="-26" width="3.2" height="12" rx="1" fill={["#27b9d4", "#9b5de5", "#36c990"][i]} />
-                  <path className={styles.sparkle} d={`M${x}-28Q${x - 5}-31 ${x}-37Q${x + 5}-31 ${x}-28Z`} fill={ref("birthday-ribbon")} />
+                  <path className={styles.birthdayFlame} data-birthday-flame={i} d={`M${x}-28Q${x - 5}-31 ${x}-37Q${x + 5}-31 ${x}-28Z`} fill={ref("birthday-ribbon")} />
                 </g>
               ))}
               <path d="M-26 17H26" stroke={ref("birthday-ribbon")} strokeWidth="3" strokeLinecap="round" />
