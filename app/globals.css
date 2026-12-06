@@ -299,8 +299,8 @@ html[data-theme="light"][data-festive="noel"] {
 }
 
 /* ─── 7. MÙA ĐÔNG THƯỜNG: Băng Tuyết Bắc Cực ─── */
-html[data-season="winter"]:not([data-festive="noel"]),
-html[data-base-season="winter"]:not([data-festive="noel"]) {
+html[data-season="winter"]:not([data-festive="noel"]):not([data-festive="tet"]):not([data-festive="newyear"]),
+html[data-base-season="winter"]:not([data-festive="noel"]):not([data-festive="tet"]):not([data-festive="newyear"]) {
   --theme-accent: #38bdf8;
   --theme-accent-2: #94a3b8;
   --theme-accent-bg: rgba(56, 189, 248, 0.14);
@@ -317,8 +317,8 @@ html[data-base-season="winter"]:not([data-festive="noel"]) {
   --theme-title-grad: linear-gradient(115deg, #ffffff 15%, #bae6fd 45%, #38bdf8 80%, #ffffff 95%);
 }
 
-html[data-theme="light"][data-season="winter"]:not([data-festive="noel"]),
-html[data-theme="light"][data-base-season="winter"]:not([data-festive="noel"]) {
+html[data-theme="light"][data-season="winter"]:not([data-festive="noel"]):not([data-festive="tet"]):not([data-festive="newyear"]),
+html[data-theme="light"][data-base-season="winter"]:not([data-festive="noel"]):not([data-festive="tet"]):not([data-festive="newyear"]) {
   --theme-accent: #0284c7;
   --theme-accent-2: #475569;
   --theme-accent-bg: rgba(2, 132, 199, 0.08);

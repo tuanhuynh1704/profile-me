@@ -4,194 +4,24 @@ import { useEffect, useState, useMemo, useRef, useId, type CSSProperties } from 
 import styles from "./SeasonalAtmosphere.module.css";
 import controllerStyles from "./SeasonController.module.css";
 import { IconCheck, IconClose } from "./Icons";
-
-export type BaseSeason = "spring" | "summer" | "autumn" | "winter";
-export type SeasonMode = BaseSeason | "transition";
-export type SpringSubMode = "natural" | "tet-am" | "tet-duong";
-
-export interface SeasonDetails {
-  id: BaseSeason;
-  name: string;
-  icon: string;
-  dateRange: string;
-  description: string;
-}
-
-export const SEASONS_DATA: Record<BaseSeason, SeasonDetails> = {
-  spring: {
-    id: "spring",
-    name: "Mùa Xuân & Tết (1/1 - 31/3)",
-    icon: "🌸",
-    dateRange: "11/02 – 28/04",
-    description: "Xuân Tự Nhiên (ngoài Tết: Nắng ấm & Hoa bay), Tết Dương Lịch & Tết Âm Lịch",
-  },
-  summer: {
-    id: "summer",
-    name: "Mùa Hạ (Bãi Biển) (1/4 - 30/6)",
-    icon: "🏖️",
-    dateRange: "11/05 – 31/07",
-    description: "Phong cách bãi biển nhiệt đới, sóng vỗ chill, rặng dừa & sao biển",
-  },
-  autumn: {
-    id: "autumn",
-    name: "Mùa Thu (Lá Phong) (1/7 - 30/9)",
-    icon: "🍁",
-    dateRange: "15/08 – 07/11",
-    description: "Phong cách thu lá phong đỏ rực chao liệng xoay 3D & nắng hổ phách",
-  },
-  winter: {
-    id: "winter",
-    name: "Mùa Đông (Tuyết & Noel) (1/10 - 31-12)",
-    icon: "❄️",
-    dateRange: "21/11 – 27/01",
-    description: "Phong cách tuyết lạnh băng giá, Giáng Sinh Noel & mũ Noel",
-  },
-};
-
-/**
- * Kiểm tra các dịp lễ hội chính xác:
- * 1. Tết Dương Lịch: Đúng 3 ngày (31/12, 1/1, 2/1)
- * 2. Tết Âm Lịch: Từ 20 tháng Chạp ÂL đến hết mùng 10 tháng Giêng ÂL
- *    - Năm 2025: 19/01 - 07/02
- *    - Năm 2026 (Năm hiện tại của Portfolio): 07/02 - 26/02
- *    - Năm 2027: 27/01 - 15/02
- * 3. Mùa Noel Giáng Sinh: 15/12 đến 26/12
- */
-export function isTetDuongLich(date: Date = new Date()): boolean {
-  const m = date.getMonth() + 1;
-  const d = date.getDate();
-  return (m === 12 && d === 31) || (m === 1 && (d === 1 || d === 2));
-}
-
-export function isTetAmLich(date: Date = new Date()): boolean {
-  const y = date.getFullYear();
-  const m = date.getMonth() + 1;
-  const d = date.getDate();
-  const val = m * 100 + d;
-
-  const tetRanges: Record<number, [number, number]> = {
-    2025: [119, 207], // 19/01 - 07/02
-    2026: [207, 226], // 07/02 - 26/02 (Năm portfolio)
-    2027: [127, 215], // 27/01 - 15/02
-    2028: [116, 204], // 16/01 - 04/02
-    2029: [203, 222], // 03/02 - 22/02
-    2030: [123, 211], // 23/01 - 11/02
-  };
-
-  const range = tetRanges[y];
-  return !!range && val >= range[0] && val <= range[1];
-}
-
-export function isNoelSeason(date: Date = new Date()): boolean {
-  const m = date.getMonth() + 1;
-  const d = date.getDate();
-  return m === 12 && d >= 15 && d <= 26;
-}
-
-export function calculateDateSeason(date: Date = new Date()): {
-  activeMode: SeasonMode;
-  baseSeason: BaseSeason;
-  festive: "none" | "newyear" | "tet" | "spring-natural" | "beach" | "autumn" | "noel";
-  transitionName?: string;
-  isMidWinter?: boolean;
-} {
-  const m = date.getMonth() + 1;
-  const d = date.getDate();
-
-  // Ưu tiên 1: Tết Dương Lịch (31/12, 1/1, 2/1)
-  if (isTetDuongLich(date)) {
-    return {
-      activeMode: "spring",
-      baseSeason: "spring",
-      festive: "newyear",
-      transitionName: "Tết Dương Lịch",
-    };
-  }
-
-  // Ưu tiên 2: Tết Âm Lịch (20 tháng Chạp đến mùng 10 tháng Giêng)
-  if (isTetAmLich(date)) {
-    return {
-      activeMode: "spring",
-      baseSeason: "spring",
-      festive: "tet",
-      transitionName: "Tết Nguyên Đán",
-    };
-  }
-
-  // Ưu tiên 3: Noel Giáng Sinh (15/12 - 26/12)
-  if (isNoelSeason(date)) {
-    return {
-      activeMode: "winter",
-      baseSeason: "winter",
-      festive: "noel",
-      isMidWinter: true,
-      transitionName: "Mùa Giáng Sinh & Noel",
-    };
-  }
-
-  // Giao mùa:
-  // Giao mùa Thu ➔ Đông (08/11 - 20/11)
-  if (m === 11 && d >= 8 && d <= 20) {
-    return {
-      activeMode: "transition",
-      baseSeason: "winter",
-      festive: "none",
-      transitionName: "Giao Mùa: Thu ➔ Đông",
-    };
-  }
-
-  // Giao mùa Đông ➔ Xuân (28/01 - 10/02)
-  if ((m === 1 && d >= 28) || (m === 2 && d <= 10)) {
-    return {
-      activeMode: "transition",
-      baseSeason: "spring",
-      festive: "none",
-      transitionName: "Giao Mùa: Đông ➔ Xuân",
-    };
-  }
-
-  // Giao mùa Xuân ➔ Hạ (29/04 - 10/05)
-  if ((m === 4 && d >= 29) || (m === 5 && d <= 10)) {
-    return {
-      activeMode: "transition",
-      baseSeason: "summer",
-      festive: "beach",
-      transitionName: "Giao Mùa: Xuân ➔ Hạ",
-    };
-  }
-
-  // Giao mùa Hạ ➔ Thu (01/08 - 14/08)
-  if (m === 8 && d >= 1 && d <= 14) {
-    return {
-      activeMode: "transition",
-      baseSeason: "autumn",
-      festive: "autumn",
-      transitionName: "Giao Mùa: Hạ ➔ Thu",
-    };
-  }
-
-  // Các mùa chính
-  if ((m === 2 && d >= 11) || m === 3 || (m === 4 && d <= 28)) {
-    return { activeMode: "spring", baseSeason: "spring", festive: "spring-natural" };
-  }
-
-  if ((m === 5 && d >= 11) || m === 6 || m === 7) {
-    return { activeMode: "summer", baseSeason: "summer", festive: "beach" };
-  }
-
-  if ((m === 8 && d >= 15) || m === 9 || m === 10 || (m === 11 && d <= 7)) {
-    return { activeMode: "autumn", baseSeason: "autumn", festive: "autumn" };
-  }
-
-  const isMid = (m === 12 && d >= 15) || (m === 1 && d <= 15);
-  return { activeMode: "winter", baseSeason: "winter", festive: "none", isMidWinter: isMid };
-}
+import {
+  HOLIDAYS,
+  SEASONS_DATA,
+  calculateDateSeason,
+  formatCalendarDate,
+  getDateKey,
+  getHolidaysForYear,
+  getSeasonAppearance,
+  type BaseSeason,
+  type HolidayOccurrence,
+} from "@/lib/seasonalCalendar";
 
 export default function Atmosphere() {
   const [mounted, setMounted] = useState(false);
   const [isAuto, setIsAuto] = useState<boolean>(true);
   const [manualSeason, setManualSeason] = useState<BaseSeason>("winter");
-  const [springSubMode, setSpringSubMode] = useState<SpringSubMode>("natural");
+  const [manualHoliday, setManualHoliday] = useState<string | null>(null);
+  const [expandedSeason, setExpandedSeason] = useState<BaseSeason | null>(null);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [today, setToday] = useState<Date | null>(null);
   const controllerRef = useRef<HTMLDivElement>(null);
@@ -204,11 +34,17 @@ export default function Atmosphere() {
     try {
       const saved = JSON.parse(localStorage.getItem("portfolio-season") || "null");
       if (saved && typeof saved.auto === "boolean" &&
-        ["spring", "summer", "autumn", "winter"].includes(saved.season) &&
-        ["natural", "tet-am", "tet-duong"].includes(saved.spring)) {
+        ["spring", "summer", "autumn", "winter"].includes(saved.season)) {
         setIsAuto(saved.auto);
         setManualSeason(saved.season);
-        setSpringSubMode(saved.spring);
+        if (typeof saved.holiday === "string" && HOLIDAYS.some(holiday => holiday.id === saved.holiday)) {
+          setManualHoliday(saved.holiday);
+        } else if (!("holiday" in saved)) {
+          // Preserve the spring submodes and Christmas choice saved by the old picker.
+          if (saved.season === "spring" && saved.spring === "tet-am") setManualHoliday("lunar-new-year");
+          if (saved.season === "spring" && saved.spring === "tet-duong") setManualHoliday("new-year");
+          if (saved.season === "winter") setManualHoliday("christmas");
+        }
       }
     } catch {
       // A blocked or invalid preference must not stop the seasonal controls.
@@ -219,11 +55,11 @@ export default function Atmosphere() {
   useEffect(() => {
     if (!mounted) return;
     try {
-      localStorage.setItem("portfolio-season", JSON.stringify({ auto: isAuto, season: manualSeason, spring: springSubMode }));
+      localStorage.setItem("portfolio-season", JSON.stringify({ auto: isAuto, season: manualSeason, holiday: manualHoliday }));
     } catch {
       // Keep the selected mode usable when browser storage is unavailable.
     }
-  }, [mounted, isAuto, manualSeason, springSubMode]);
+  }, [mounted, isAuto, manualSeason, manualHoliday]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -249,12 +85,12 @@ export default function Atmosphere() {
 
   useEffect(() => {
     if (!menuOpen) return;
-    const selected = menuRef.current?.querySelector<HTMLButtonElement>('[data-spring-option][aria-pressed="true"], .season-auto-btn[aria-pressed="true"]')
+    const selected = menuRef.current?.querySelector<HTMLButtonElement>('[data-holiday-option][aria-pressed="true"], .season-auto-btn[aria-pressed="true"]')
       || menuRef.current?.querySelector<HTMLButtonElement>('.season-option-btn[aria-pressed="true"]')
       || menuRef.current?.querySelector<HTMLButtonElement>(".season-option-btn");
     selected?.focus({ preventScroll: true });
     selected?.scrollIntoView({ block: "nearest", behavior: "instant" });
-  }, [menuOpen, manualSeason, isAuto]);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -325,164 +161,14 @@ export default function Atmosphere() {
     };
   }, []);
 
-  // Tính trạng thái mùa hiện hành
-  const seasonInfo = useMemo(() => {
-    if (!mounted || !today) {
-      return {
-        activeMode: "winter" as SeasonMode,
-        baseSeason: "winter" as BaseSeason,
-        festive: "none" as const,
-        badgeLabel: "Mùa Đông (Băng & Tuyết)",
-        badgeIcon: "❄️",
-        isTransition: false,
-        isMidWinter: true,
-      };
-    }
-
-    if (isAuto) {
-      const calc = calculateDateSeason(today);
-      if (calc.activeMode === "transition") {
-        return {
-          activeMode: "transition" as SeasonMode,
-          baseSeason: calc.baseSeason,
-          festive: calc.festive,
-          badgeLabel: calc.transitionName || "Giao Mùa",
-          badgeIcon: "🍃",
-          isTransition: true,
-          isMidWinter: false,
-        };
-      }
-
-      if (calc.festive === "newyear") {
-        return {
-          activeMode: "spring" as SeasonMode,
-          baseSeason: "spring" as BaseSeason,
-          festive: "newyear" as const,
-          badgeLabel: "Tết Dương Lịch",
-          badgeIcon: "🎆",
-          isTransition: false,
-          isMidWinter: false,
-        };
-      }
-
-      if (calc.festive === "tet") {
-        return {
-          activeMode: "spring" as SeasonMode,
-          baseSeason: "spring" as BaseSeason,
-          festive: "tet" as const,
-          badgeLabel: "Tết Nguyên Đán",
-          badgeIcon: "🧧",
-          isTransition: false,
-          isMidWinter: false,
-        };
-      }
-
-      if (calc.festive === "spring-natural") {
-        return {
-          activeMode: "spring" as SeasonMode,
-          baseSeason: "spring" as BaseSeason,
-          festive: "spring-natural" as const,
-          badgeLabel: "Mùa Xuân (Ngoài dịp Tết)",
-          badgeIcon: "🌸",
-          isTransition: false,
-          isMidWinter: false,
-        };
-      }
-
-      if (calc.festive === "noel") {
-        return {
-          activeMode: "winter" as SeasonMode,
-          baseSeason: "winter" as BaseSeason,
-          festive: "noel" as const,
-          badgeLabel: "Giáng Sinh & Tuyết",
-          badgeIcon: "🎄",
-          isTransition: false,
-          isMidWinter: true,
-        };
-      }
-
-      const data = SEASONS_DATA[calc.baseSeason];
-      return {
-        activeMode: calc.baseSeason as SeasonMode,
-        baseSeason: calc.baseSeason,
-        festive: calc.festive,
-        badgeLabel: calc.baseSeason === "winter" ? "Mùa Đông (Băng & Tuyết)" : data.name,
-        badgeIcon: data.icon,
-        isTransition: false,
-        isMidWinter: !!calc.isMidWinter,
-      };
-    } else {
-      // Thủ công
-      if (manualSeason === "spring") {
-        if (springSubMode === "natural") {
-          return {
-            activeMode: "spring" as SeasonMode,
-            baseSeason: "spring" as BaseSeason,
-            festive: "spring-natural" as const,
-            badgeLabel: "Mùa Xuân (Ngoài dịp Tết)",
-            badgeIcon: "🌸",
-            isTransition: false,
-            isMidWinter: false,
-          };
-        }
-        if (springSubMode === "tet-duong") {
-          return {
-            activeMode: "spring" as SeasonMode,
-            baseSeason: "spring" as BaseSeason,
-            festive: "newyear" as const,
-            badgeLabel: "Tết Dương Lịch (31/12-2/1)",
-            badgeIcon: "🎆",
-            isTransition: false,
-            isMidWinter: false,
-          };
-        }
-        return {
-          activeMode: "spring" as SeasonMode,
-          baseSeason: "spring" as BaseSeason,
-          festive: "tet" as const,
-          badgeLabel: "Tết Âm Lịch (20 Chạp-10 Giêng)",
-          badgeIcon: "🧧",
-          isTransition: false,
-          isMidWinter: false,
-        };
-      }
-
-      if (manualSeason === "summer") {
-        return {
-          activeMode: "summer" as SeasonMode,
-          baseSeason: "summer" as BaseSeason,
-          festive: "beach" as const,
-          badgeLabel: "Mùa Hạ (Bãi Biển)",
-          badgeIcon: "🏖️",
-          isTransition: false,
-          isMidWinter: false,
-        };
-      }
-
-      if (manualSeason === "autumn") {
-        return {
-          activeMode: "autumn" as SeasonMode,
-          baseSeason: "autumn" as BaseSeason,
-          festive: "autumn" as const,
-          badgeLabel: "Mùa Thu (Lá Phong)",
-          badgeIcon: "🍁",
-          isTransition: false,
-          isMidWinter: false,
-        };
-      }
-
-      // winter
-      return {
-        activeMode: "winter" as SeasonMode,
-        baseSeason: "winter" as BaseSeason,
-        festive: "noel" as const,
-        badgeLabel: "Mùa Đông (Noel & Tuyết)",
-        badgeIcon: "🎄",
-        isTransition: false,
-        isMidWinter: true,
-      };
-    }
-  }, [mounted, today, isAuto, manualSeason, springSubMode]);
+  const calendarYear = today?.getFullYear();
+  const calendarHolidays = useMemo(() => calendarYear ? getHolidaysForYear(calendarYear) : [], [calendarYear]);
+  const autoSeasonInfo = useMemo(() => today
+    ? calculateDateSeason(today, calendarHolidays)
+    : getSeasonAppearance("winter"), [today, calendarHolidays]);
+  const selectedHoliday = calendarHolidays.find(holiday => holiday.id === manualHoliday);
+  const seasonInfo = !mounted || isAuto ? autoSeasonInfo
+    : getSeasonAppearance(selectedHoliday?.season ?? manualSeason, selectedHoliday);
 
   // Đồng bộ data-season, data-base-season, data-festive lên <html>
   useEffect(() => {
@@ -493,28 +179,23 @@ export default function Atmosphere() {
     root.setAttribute("data-festive", seasonInfo.festive);
   }, [mounted, seasonInfo.activeMode, seasonInfo.baseSeason, seasonInfo.festive]);
 
-  const handleSelect = (choice: BaseSeason | "auto") => {
-    if (choice === "auto") {
-      setToday(new Date());
-      setIsAuto(true);
-    } else {
-      setIsAuto(false);
-      setManualSeason(choice);
-    }
-    setMenuOpen(choice === "spring");
-    if (choice !== "spring") toggleRef.current?.focus({ preventScroll: true });
+  const handleSelect = (choice: BaseSeason) => {
+    setIsAuto(false);
+    setManualSeason(choice);
+    setManualHoliday(null);
+    setExpandedSeason(expandedSeason === choice ? null : choice);
   };
 
-  const handleSpringSelect = (choice: SpringSubMode) => {
-    setSpringSubMode(choice);
+  const handleHolidaySelect = (season: BaseSeason, holiday: HolidayOccurrence | null) => {
+    setIsAuto(false);
+    setManualSeason(season);
+    setManualHoliday(holiday?.id ?? null);
     setMenuOpen(false);
     toggleRef.current?.focus({ preventScroll: true });
   };
 
-  const sceneSeason = seasonInfo.activeMode === "transition"
-    ? seasonInfo.baseSeason
-    : seasonInfo.activeMode;
-  const hasSpringAtmosphere = sceneSeason === "spring";
+  const sceneSeason = seasonInfo.baseSeason;
+  const hasSpringAtmosphere = sceneSeason === "spring" || seasonInfo.festive === "tet" || seasonInfo.festive === "newyear";
 
   return (
     <>
@@ -819,7 +500,7 @@ export default function Atmosphere() {
             <div className="season-menu-header">
               <div>
                 <span className="season-menu-title" id={`${menuId}-title`}>BỐN MÙA &amp; LỄ HỘI</span>
-                <span className="season-menu-sub">Chọn khung viền &amp; không gian theo mùa</span>
+                <span className="season-menu-sub">Lịch lễ {calendarYear} · Bốn mùa theo quy ước miền Bắc</span>
               </div>
               <button
                 type="button"
@@ -838,8 +519,10 @@ export default function Atmosphere() {
               {/* 4 Mùa chính */}
               {(["spring", "summer", "autumn", "winter"] as BaseSeason[]).map((s) => {
                 const info = SEASONS_DATA[s];
-                const isSelected = !isAuto && manualSeason === s;
-                const isCurrent = isAuto && seasonInfo.baseSeason === s;
+                const holidays = calendarHolidays.filter(holiday => holiday.season === s);
+                const isSelected = !isAuto && seasonInfo.baseSeason === s;
+                const isCurrent = isAuto && autoSeasonInfo.baseSeason === s;
+                const isExpanded = expandedSeason === s;
                 return (
                   <div key={s} className="season-option-wrapper">
                     <button
@@ -847,51 +530,59 @@ export default function Atmosphere() {
                       className={`season-option-btn ${isSelected ? "is-active" : ""}`}
                       onClick={() => handleSelect(s)}
                       aria-pressed={isSelected}
-                      aria-expanded={s === "spring" ? isSelected : undefined}
-                      aria-controls={s === "spring" && isSelected ? `${menuId}-spring` : undefined}
+                      aria-expanded={isExpanded}
+                      aria-controls={isExpanded ? `${menuId}-${s}` : undefined}
                       data-current={isCurrent || undefined}
                       data-season-option={s}
                     >
                       <span className="season-opt-icon" aria-hidden="true">{info.icon}</span>
                       <span className="season-opt-text">
                         <span className="season-opt-name">{info.name}</span>
-                        <span className="season-opt-desc">{info.description}</span>
+                        <span className={controllerStyles.dateRange}>{info.dateRange}</span>
+                        <span className="season-opt-desc">{info.description} · {holidays.length} dịp lễ</span>
                       </span>
                       <span className={controllerStyles.selection} aria-hidden="true">
                         {isSelected ? <IconCheck size={16} /> : isCurrent ? "Theo lịch" : ""}
                       </span>
+                      <svg className={controllerStyles.expand} data-expanded={isExpanded} width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
                     </button>
 
-                    {/* Khi chọn Mùa Xuân, hiển thị tùy chọn: Xuân ngoài Tết, Tết Âm Lịch, Tết Dương Lịch */}
-                    {s === "spring" && isSelected && (
-                      <div className="spring-sub-options" id={`${menuId}-spring`} role="group" aria-label="Dịp lễ mùa Xuân">
+                    {isExpanded && (
+                      <div className={controllerStyles.holidayOptions} id={`${menuId}-${s}`} role="group" aria-label={`Ngày lễ ${info.name} năm ${calendarYear}`}>
                         <button
                           type="button"
-                          className={`sub-tet-btn ${springSubMode === "natural" ? "is-sub-active" : ""}`}
-                          onClick={() => handleSpringSelect("natural")}
-                          data-spring-option="natural"
-                          aria-pressed={springSubMode === "natural"}
+                          className={controllerStyles.holidayOption}
+                          onClick={() => handleHolidaySelect(s, null)}
+                          data-holiday-option="natural"
+                          aria-pressed={isSelected && manualHoliday === null}
                         >
-                          🌸 Xuân Tự Nhiên (Ngoài dịp Tết)
+                          <span className={controllerStyles.holidayName}>Không khí mùa tự nhiên</span>
+                          <span className={controllerStyles.holidayDate}>Không kèm trang trí lễ hội</span>
                         </button>
-                        <button
-                          type="button"
-                          className={`sub-tet-btn ${springSubMode === "tet-am" ? "is-sub-active" : ""}`}
-                          onClick={() => handleSpringSelect("tet-am")}
-                          data-spring-option="tet-am"
-                          aria-pressed={springSubMode === "tet-am"}
-                        >
-                          🧧 Tết Âm Lịch (20 Chạp - 10 Giêng)
-                        </button>
-                        <button
-                          type="button"
-                          className={`sub-tet-btn ${springSubMode === "tet-duong" ? "is-sub-active" : ""}`}
-                          onClick={() => handleSpringSelect("tet-duong")}
-                          data-spring-option="tet-duong"
-                          aria-pressed={springSubMode === "tet-duong"}
-                        >
-                          🎆 Tết Dương Lịch (31/12 - 2/1)
-                        </button>
+                        {holidays.map(holiday => {
+                          const isToday = !!today && getDateKey(holiday.date) === getDateKey(today);
+                          return (
+                            <button
+                              key={holiday.id}
+                              type="button"
+                              className={controllerStyles.holidayOption}
+                              onClick={() => handleHolidaySelect(s, holiday)}
+                              data-holiday-option={holiday.id}
+                              data-current={isToday || undefined}
+                              aria-pressed={!isAuto && manualHoliday === holiday.id}
+                            >
+                              <span className={controllerStyles.holidayName}>{holiday.name}</span>
+                              <span className={controllerStyles.holidayDate}>
+                                {holiday.calendar === "lunar" && `${String(holiday.day).padStart(2, "0")}/${String(holiday.month).padStart(2, "0")} âm lịch · `}
+                                <time dateTime={getDateKey(holiday.date)}>{formatCalendarDate(holiday.date)}</time>
+                                {holiday.calendar === "solar" && " dương lịch"}
+                              </span>
+                              {isToday && <span className={controllerStyles.holidayToday}>Hôm nay</span>}
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -903,7 +594,12 @@ export default function Atmosphere() {
               <button
                 type="button"
                 className={`season-auto-btn ${isAuto ? "is-active" : ""}`}
-                onClick={() => handleSelect("auto")}
+                onClick={() => {
+                  setToday(new Date());
+                  setIsAuto(true);
+                  setMenuOpen(false);
+                  toggleRef.current?.focus({ preventScroll: true });
+                }}
                 aria-pressed={isAuto}
               >
                 <span className="season-auto-icon" aria-hidden="true">🔄</span>
@@ -912,13 +608,15 @@ export default function Atmosphere() {
                     Khớp ngày thực tế ({todayStr})
                   </span>
                   <span className="season-auto-sub">
-                    {seasonInfo.isTransition
-                      ? "⚡ Tự động khớp tiết Giao Mùa hiện tại"
-                      : "Tự cập nhật theo ngày trên thiết bị"}
+                    {autoSeasonInfo.badgeLabel}
                   </span>
                 </span>
                 <span className="season-auto-tag">Auto</span>
               </button>
+              <p className={controllerStyles.calendarNote}>
+                Ngày theo thiết bị; âm lịch UTC+7, lễ không lặp trong tháng nhuận.
+                Trang trí Tết: 20 Chạp - 10 Giêng; năm mới: 31/12 - 02/01; Noel: 15 - 26/12.
+              </p>
           </div>
         )}
 

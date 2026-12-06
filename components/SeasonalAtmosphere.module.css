@@ -548,7 +548,7 @@
   --dust-color: #a77a40;
 }
 
-.seasonal:is([data-season-mode="winter"], [data-season-mode="transition"][data-base-season="winter"]) {
+.seasonal:is([data-season-mode="winter"], [data-season-mode="transition"][data-base-season="winter"]):not([data-festive-mode="tet"]):not([data-festive-mode="newyear"]) {
   --scene-surface: linear-gradient(155deg, #142331 0%, #0b131f 50%, #12232a 100%);
   --ambient-primary: rgb(116 174 197 / 23%);
   --ambient-secondary: rgb(68 139 124 / 20%);
@@ -565,7 +565,7 @@
   --ornament-shade: #3d5264;
 }
 
-:global(html[data-theme="light"]) .seasonal:is([data-season-mode="winter"], [data-season-mode="transition"][data-base-season="winter"]) {
+:global(html[data-theme="light"]) .seasonal:is([data-season-mode="winter"], [data-season-mode="transition"][data-base-season="winter"]):not([data-festive-mode="tet"]):not([data-festive-mode="newyear"]) {
   --scene-surface: linear-gradient(155deg, #e0eaf0 0%, #f3f7f8 50%, #e1ecea 100%);
   --ambient-primary: rgb(121 167 192 / 22%);
   --ambient-secondary: rgb(108 157 139 / 19%);
