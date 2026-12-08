@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { navLinks } from "@/lib/data";
 import { IconMenu, IconClose } from "./Icons";
 import ThemeToggle from "./ThemeToggle";
 
 export default function MobileNav() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -57,11 +61,25 @@ export default function MobileNav() {
           <ul>
             {navLinks.map((link) => (
               <li key={link.href}>
-                <a href={link.href} onClick={() => setOpen(false)}>
+                <Link href={isHome ? link.href : `/${link.href}`} onClick={() => setOpen(false)}>
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href="/office"
+                className="mobile-office-link"
+                aria-current={pathname === "/office" ? "page" : undefined}
+                onClick={() => setOpen(false)}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m12 3 9 5v8l-9 5-9-5V8Z" />
+                  <path d="m3 8 9 5 9-5M12 13v8" />
+                </svg>
+                Văn phòng 3D
+              </Link>
+            </li>
           </ul>
           <div className="mobile-theme-row">
             <ThemeToggle />

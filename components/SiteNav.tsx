@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { navLinks } from "@/lib/data";
 
 export default function SiteNav() {
+  const isHome = usePathname() === "/";
   const [active, setActive] = useState("");
 
   useEffect(() => {
+    if (!isHome) return;
     let ticking = false;
 
     const updateActiveSection = () => {
@@ -83,21 +87,21 @@ export default function SiteNav() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [isHome]);
 
   return (
     <nav className="desktop-nav" aria-label="Điều hướng chính">
       <ul>
         {navLinks.map((link) => (
           <li key={link.href}>
-            <a
-              href={link.href}
-              className={active === link.href ? "is-active" : undefined}
-              aria-current={active === link.href ? "true" : undefined}
+            <Link
+              href={isHome ? link.href : `/${link.href}`}
+              className={isHome && active === link.href ? "is-active" : undefined}
+              aria-current={isHome && active === link.href ? "true" : undefined}
               onClick={() => setActive(link.href)}
             >
               {link.label}
-            </a>
+            </Link>
           </li>
         ))}
       </ul>

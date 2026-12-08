@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, useRef, useId, type CSSProperties } from "react";
+import { usePathname } from "next/navigation";
 import styles from "./SeasonalAtmosphere.module.css";
 import controllerStyles from "./SeasonController.module.css";
 import { IconCheck, IconClose } from "./Icons";
@@ -17,6 +18,11 @@ import {
 } from "@/lib/seasonalCalendar";
 
 export default function Atmosphere() {
+  const pathname = usePathname();
+  return pathname === "/office" ? null : <PortfolioAtmosphere />;
+}
+
+function PortfolioAtmosphere() {
   const [mounted, setMounted] = useState(false);
   const [isAuto, setIsAuto] = useState<boolean>(true);
   const [manualSeason, setManualSeason] = useState<BaseSeason>("winter");
